@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SERI 2 (MENENGAH KOMPLEKS - 20 SOAL): CAT VISUALISASI SPASIAL 3D | Persona Research & Consulting</title>
+    
+    <!-- Fonts & Three.js Libraries -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root { 
+            --navy: #0b2340; 
+            --gold: #d4a017; 
+            --bg: #f8fafc; 
+            --gray: #f1f5f9; 
+            --danger: #c0392b; 
+        }
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', 'Segoe UI', sans-serif; 
+            background: var(--bg); 
+            margin: 0; 
+            padding: 0; 
+            color: #1e293b; 
+        }
+
+        /* HEADER MASTER */
+        header { 
+            background: var(--navy); 
+            color: white; 
+            padding: 15px 5%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 4px solid var(--gold); 
+        }
+        .header-title h1 { margin: 0; font-size: 18px; color: #fff; letter-spacing: 0.5px; }
+        .header-title p { margin: 3px 0 0; font-size: 11px; color: var(--gold); font-weight: bold; }
+        .timer-badge { font-size: 20px; font-weight: bold; color: var(--gold); font-family: monospace; background: rgba(212, 160, 23, 0.15); padding: 4px 12px; border-radius: 6px; border: 1px solid var(--gold); }
+
+        .container { max-width: 980px; margin: 20px auto; padding: 0 15px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+
+        /* INPUT / LOGIN SECTION */
+        .user-card { background: white; padding: 34px 25px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); text-align: center; border-top: 5px solid var(--gold); }
+        .name-box-wrap { max-width: 440px; margin: 20px auto 10px; text-align: left; background: #f8fafc; padding: 18px; border-radius: 10px; border: 1.5px solid #cbd5e1; }
+        .name-box-wrap label { display: block; font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .name-box-wrap input { width: 100%; padding: 13px 14px; font-size: 16px; border: 2px solid var(--navy); border-radius: 8px; text-align: left; outline: none; background: #fff; font-weight: 600; color: #0f172a; }
+        .name-box-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.25); }
+        .name-hint { font-size: 11.5px; color: #475569; margin-top: 6px; }
+        
+        /* OPTION CARDS */
+        .opt { padding: 12px 16px; margin: 8px 0; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: 0.18s; background: #fff; text-align: left; line-height: 1.5; font-size: 14px; display: flex; align-items: center; gap: 12px; }
+        .opt:hover { background: #f1f5f9; border-color: var(--navy); }
+        .opt.selected { background: #e0f2fe; border-color: var(--navy); font-weight: bold; }
+
+        /* NAVIGASI SOAL GRID */
+        .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 15px; }
+        .nav-item { height: 35px; display: flex; align-items: center; justify-content: center; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; background: #fff; }
+        .nav-item.filled { background: var(--navy); color: white; }
+        .nav-item.active { border: 2px solid var(--gold); background: #fef08a; color: #000; }
+
+        /* BUTTONS */
+        .btn { background: var(--navy); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; text-decoration: none; text-align: center; display: inline-block; transition: 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-gold { background: var(--gold); color: var(--navy); }
+        .btn-green { background: #27ae60; color: white; }
+
+        /* 3D VIEWER & CONTROLS */
+        .visual-container { 
+            margin: 15px 0; 
+            background: #ffffff; 
+            border: 1.5px solid #cbd5e1; 
+            border-radius: 10px; 
+            padding: 10px; 
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.02); 
+        }
+        .canvas-3d-wrapper {
+            width: 100%;
+            height: 340px;
+            background: #ffffff;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+            cursor: grab;
+        }
+        .canvas-3d-wrapper:active { cursor: grabbing; }
+        .canvas-hint {
+            position: absolute;
+            bottom: 8px;
+            left: 10px;
+            background: rgba(11, 35, 64, 0.85);
+            color: #fff;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .axis-legend {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #cbd5e1;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            pointer-events: none;
+            color: #334155;
+            z-index: 2;
+        }
+        .cam-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .cam-btn {
+            background: #f1f5f9;
+            color: var(--navy);
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .cam-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+        .cam-btn.reset { background: #fef3c7; border-color: var(--gold); color: #78350f; }
+        .cam-btn.reset:hover { background: var(--gold); color: var(--navy); }
+
+        .diff-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status-pill {
+            font-size: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: #334155;
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+        }
+
+        /* REKAP & RESULT AREA */
+        .final-box { background: var(--navy); color: #fff; padding: 25px; border-radius: 16px; text-align: center; margin-bottom: 20px; }
+        .final-val { font-size: 56px; font-weight: 900; color: var(--gold); margin: 10px 0; }
+
+        /* PEMBAHASAN CONTAINER */
+        .review-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; margin-bottom: 22px; }
+        .review-item.correct { border-left: 6px solid #27ae60; }
+        .review-item.incorrect { border-left: 6px solid var(--danger); }
+        .review-3d-box {
+            width: 100%;
+            height: 250px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+        }
+        .review-caption {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+        .pembahasan-box { background: #f1f5f9; padding: 14px; border-radius: 6px; margin-top: 12px; font-size: 13.5px; border-left: 3px solid var(--gold); line-height: 1.65; }
+
+        @media print {
+            .cam-toolbar, .canvas-hint, button { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MASTER HEADER -->
+<header id="masterHeader">
+    <div class="header-title">
+        <h1 id="headerMainTitle">PERSONA RESEARCH & CONSULTING</h1>
+        <p id="headerSubTitle">SERI 2 (MENENGAH KOMPLEKS • 20 SOAL): CAT VISUALISASI SPASIAL 3D</p>
+    </div>
+    <div id="timer" class="timer-badge">20:00</div>
+</header>
+
+<div class="container">
+    <!-- SECTION 1: START / IDENTITAS -->
+    <div id="sec-start" class="user-card">
+        <h2 style="margin:0; color:var(--navy);">IDENTITAS PESERTA — SERI 2 (MENENGAH KOMPLEKS)</h2>
+        <p style="font-size:14px; color:#64748b; margin-top:8px; line-height:1.6;">
+            Simulasi Visualisasi Spasial 3D Seri 2 terdiri dari <strong>20 soal berbeda</strong> dengan konstruksi 3D bertingkat, berongga, dan bertonjolan (tetap ramah di level mudah, <strong>5 poin/soal</strong>, maksimal <strong>100</strong>).<br>
+            Setiap kali Anda memilih opsi jawaban, soal akan <strong>otomatis lanjut (Auto-Next)</strong> ke nomor berikutnya.
+        </p>
+
+        <div class="name-box-wrap">
+            <label for="inputNama">Nama Lengkap Peserta (Wajib Diisi)</label>
+            <input type="text" id="inputNama" placeholder="Ketik nama lengkap Anda di sini..." autocomplete="name" required>
+            <div class="name-hint">* Nama dan nilai akhir Anda otomatis tercatat ke Google Sheet rekap hasil.</div>
+        </div>
+
+        <br>
+        <button class="btn btn-gold" style="font-size: 17px; padding: 15px 42px;" onclick="startFullSimulation()">MULAI TES SERI 2 (20 SOAL)</button>
+    </div>
+
+    <!-- SECTION 2: TES SPASIAL 3D -->
+    <div id="sec-kecerdasan" style="display:none;">
+        <div style="display:flex; gap:20px; flex-wrap:wrap;">
+            <div style="flex:3; min-width:300px;">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div id="k-q-no" style="font-weight:bold; color:var(--navy); font-size:16px;">Soal 1 dari 20</div>
+                        <span id="k-q-diff" class="diff-badge">MENENGAH KOMPLEKS • +5 POIN</span>
+                    </div>
+                    <div id="k-q-text" style="font-size:15px; line-height:1.6; margin-bottom:12px; font-weight:600; color:#0f172a;"></div>
+                    
+                    <!-- VIEWER 3D INTERAKTIF -->
+                    <div class="visual-container">
+                        <div id="main-3d-canvas" class="canvas-3d-wrapper">
+                            <div class="axis-legend">Depan: +Z | Kanan: +X | Atas: +Y</div>
+                            <div class="canvas-hint">Geser: Putar 360° • Scroll/Cubit: Zoom • Pilih opsi = Auto-Next</div>
+                        </div>
+                        <div class="cam-toolbar">
+                            <button type="button" class="cam-btn" onclick="setMainCameraView('front')">Depan</button>
+                            <button type="button" class="cam-btn" onclick="setMainCameraView('back')">Belakang</button>
+                            <button type="button" class="cam-btn" onclick="setMainCameraView('left')">Kiri</button>
+                            <button type="button" class="cam-btn" onclick="setMainCameraView('right')">Kanan</button>
+                            <button type="button" class="cam-btn" onclick="setMainCameraView('top')">Atas</button>
+                            <button type="button" class="cam-btn" onclick="setMainCameraView('bottom')">Bawah</button>
+                            <button type="button" class="cam-btn" onclick="zoomMainCamera(0.82)">Zoom +</button>
+                            <button type="button" class="cam-btn" onclick="zoomMainCamera(1.22)">Zoom -</button>
+                            <button type="button" class="cam-btn reset" onclick="setMainCameraView('iso')">Reset Posisi</button>
+                        </div>
+                    </div>
+
+                    <div id="k-options"></div>
+                    <div style="margin-top:20px; display:flex; justify-content:space-between; gap:10px;">
+                        <button class="btn" onclick="prevQ_Kecerdasan()" style="background:#64748b">Sebelumnya</button>
+                        <button class="btn" id="k-btn-next" onclick="nextQ_Kecerdasan()">Selanjutnya</button>
+                    </div>
+                </div>
+            </div>
+            <div style="flex:1; min-width:250px;">
+                <div class="card" style="padding:15px;">
+                    <div id="sidebarPeserta" style="text-align:center; font-size:12px; font-weight:800; margin-bottom:8px; color:var(--gold); background:var(--navy); padding:6px; border-radius:6px;">PESERTA: -</div>
+                    <div style="text-align:center; font-size:12px; font-weight:bold; margin-bottom:10px; color:var(--navy);">NAVIGASI SERI 2 (20 SOAL)</div>
+                    <div id="k-navGrid" class="nav-grid"></div>
+                    <div style="margin-top:16px; font-size:12px; color:#475569; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0; line-height:1.5;">
+                        <strong>Info Seri 2 (Menengah Kompleks):</strong><br>
+                        • Jumlah soal: <strong>20 butir unik</strong><br>
+                        • Bobot per soal benar: <strong>5 poin</strong> (Total 100)<br>
+                        • Mode <strong>Auto-Next</strong> aktif otomatis saat memilih jawaban.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 3: HASIL / REKAP AKHIR -->
+    <div id="sec-result" style="display:none;">
+        <div class="card">
+            <div style="text-align:center; border-bottom:2px solid #eee; padding-bottom:15px; margin-bottom:20px;">
+                <h2 style="margin:0; color:var(--navy);">LAPORAN HASIL CAT VISUALISASI SPASIAL 3D</h2>
+                <p style="margin:5px 0 0; color:var(--gold); font-weight:bold;">SERI 2 (MENENGAH KOMPLEKS • 20 SOAL) — PERSONA RESEARCH & CONSULTING</p>
+            </div>
+
+            <div id="resNamaPeserta" style="background:#eef6ff; padding:15px; border-radius:12px; margin-bottom:20px; font-weight:bold; font-size:18px; color:var(--navy); text-align:center;">
+                NAMA PESERTA: -
+            </div>
+
+            <div class="final-box">
+                <div>NILAI AKHIR SERI 2 (SKALA 0 - 100)</div>
+                <div class="final-val" id="resValWS">0</div>
+                <div style="font-size: 18px; font-weight: bold; color:#fff;" id="resKategori">KATEGORI: -</div>
+                <div style="font-size: 14px; opacity: 0.9; margin-top:10px;" id="resDetailSkor">Jawaban Benar: 0 / 20 Soal (0 × 5 Poin)</div>
+            </div>
+
+            <div id="rekapSyncStatus" class="status-pill" style="text-align:center;">
+                Status Rekap Google Sheets: Menyiapkan pengiriman data...
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
+                <button class="btn" style="flex:1; padding:15px;" onclick="retrySyncToSheets()">KIRIM ULANG REKAP</button>
+                <button class="btn btn-green" style="flex:1; padding:15px;" onclick="window.print()">CETAK / SIMPAN PDF</button>
+                <button class="btn btn-gold" style="flex:1; padding:15px;" onclick="showReviewSection()">LIHAT PEMBAHASAN 3D</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 4: PEMBAHASAN / REVIEW -->
+    <div id="sec-review" style="display:none;">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:15px; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+                <h2 style="margin:0; color:var(--navy);">PEMBAHASAN VISUAL 3D — SERI 2</h2>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-green" onclick="window.print()">CETAK PEMBAHASAN</button>
+                    <button class="btn" onclick="showSection('result')">Kembali ke Hasil</button>
+                </div>
+            </div>
+            
+            <div style="text-align:center; margin-bottom:20px; border-bottom:2px solid var(--navy); padding-bottom:10px;">
+                <h3 style="margin:0; color:var(--navy);">DOKUMEN KUNCI, SUDUT PANDANG &amp; PENANDAAN GEOMETRI</h3>
+                <p id="reviewNamaPeserta" style="margin:5px 0 0; color:var(--gold); font-weight:bold;">PESERTA: -</p>
+            </div>
+
+            <div id="reviewContainerKecerdasan"></div>
+        </div>
+    </div>
+</div>
+
+<!-- IFRAME TERSEMBUNYI UNTUK SUBMIT FORM POST KE GOOGLE APPS SCRIPT -->
+<iframe name="gsheet_hidden_frame" id="gsheet_hidden_frame" style="display:none;"></iframe>
+
+<script>
+    const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyFxmO0ocvr5HqK2WuGyjt7_JeTOcs4vGDg7QZejeiE2QvCP_qkonJcZc5hz9AFW2Vg/exec";
+    const PENDING_QUEUE_KEY = "PRC_SPASIAL3D_PENDING_REKAP_V4";
+    const SCORE_PER_QUESTION = 5; // 20 soal x 5 poin = 100
+
+    let currentIdx_Kecerdasan = 0;
+    let timerInterval = null;
+    let autoNextTimer = null;
+    let timerLeft = 1200; // 20 Menit untuk 20 soal
+    let pName = "";
+    let currentSessionId = "";
+    let waktuMulai = "";
+    let rekapSentSuccess = false;
+
+    let simulationResult = {
+        kecerdasan: { userAns: {}, benar: 0, ws: 0, kategori: "" }
+    };
+
+    /* =========================================================================
+       SERI 1B: 20 SOAL LEVEL MUDAH DENGAN KONSTRUKSI 3D LEBIH KOMPLEKS
+       (Bingkai berongga, tingkat bertahap, jembatan/palang, tonjolan multi-sisi)
+       Distribusi kunci merata (A=4, B=4, C=4, D=4, E=4)
+       ========================================================================= */
+    const rawKecerdasan = [
+        {
+            no: 1,
+            q: "1. Struktur jembatan bertingkat ini memiliki dua menara penyangga samping, satu dek penghubung tengah, dan dua menara kecil di atas dek. Berapa jumlah total komponen balok penyusun bangun ruang ini?",
+            blocks: [
+                { id: "S2_1_1", w: 1.1, h: 2.2, d: 1.6, x: -1.6, y: 1.1,  z: 0.0,  tone: 0 },
+                { id: "S2_1_2", w: 1.1, h: 2.2, d: 1.6, x: 1.6,  y: 1.1,  z: 0.0,  tone: 1 },
+                { id: "S2_1_3", w: 4.3, h: 0.6, d: 1.6, x: 0.0,  y: 2.5,  z: 0.0,  tone: 2 },
+                { id: "S2_1_4", w: 0.9, h: 1.1, d: 1.1, x: -1.4, y: 3.35, z: 0.0,  tone: 0 },
+                { id: "S2_1_5", w: 0.9, h: 1.1, d: 1.1, x: 1.4,  y: 3.35, z: 0.0,  tone: 1 },
+                { id: "S2_1_6", w: 1.4, h: 0.6, d: 1.2, x: 0.0,  y: 0.3,  z: 0.0,  tone: 2 }
+            ],
+            highlightIds: ["S2_1_1", "S2_1_2", "S2_1_3", "S2_1_4", "S2_1_5", "S2_1_6"],
+            reviewView: { pos: [5.8, 5.4, 7.6], target: [0, 1.6, 0], label: "Isometrik: Total 6 Komponen Balok Penyusun Jembatan" },
+            opts: [
+                "A. 4 balok penyusun",
+                "B. 5 balok penyusun",
+                "C. 6 balok penyusun (2 pilar samping, 1 dek panjang, 2 menara atas, dan 1 balok dasar tengah)",
+                "D. 7 balok penyusun",
+                "E. 8 balok penyusun"
+            ],
+            ans: 2, // C
+            exp: "Bangun terdiri dari 2 pilar samping (<strong>S2_1_1, S2_1_2</strong>), 1 dek atas (<strong>S2_1_3</strong>), 2 menara kecil atas (<strong>S2_1_4, S2_1_5</strong>), dan 1 balok dasar tengah (<strong>S2_1_6</strong>) = <strong>6 balok</strong>."
+        },
+        {
+            no: 2,
+            q: "2. Bangun ruang bertingkat asimetris ini memiliki alas lebar dan susunan blok yang menjorok (kantilever) melewati batas alas. Ke arah manakah bagian kantilever atas menggantung tanpa penyangga langsung di bawahnya?",
+            blocks: [
+                { id: "S2_2_1", w: 2.6, h: 0.9, d: 2.4, x: -0.6, y: 0.45, z: 0.0,  tone: 0 },
+                { id: "S2_2_2", w: 2.2, h: 1.1, d: 1.8, x: 0.0,  y: 1.45, z: 0.0,  tone: 1 },
+                { id: "S2_2_3", w: 2.8, h: 0.8, d: 1.4, x: 1.1,  y: 2.4,  z: 0.0,  tone: 2 },
+                { id: "S2_2_4", w: 1.0, h: 1.0, d: 1.2, x: -0.9, y: 2.5,  z: -0.3, tone: 0 }
+            ],
+            highlightIds: ["S2_2_3"],
+            reviewView: { pos: [0, 4.4, 8.6], target: [0.3, 1.4, 0], label: "Tampak Depan: Balok Kantilever S2_2_3 Menggantung ke Kanan (+X)" },
+            opts: [
+                "A. Menjorok menggantung ke sisi kanan (+X) melewati tepi alas bawah",
+                "B. Menjorok menggantung ke sisi kiri (-X) melewati tepi alas bawah",
+                "C. Menjorok ke arah belakang (-Z) di luar alas",
+                "D. Menjorok ke arah depan (+Z) melewati lantai",
+                "E. Tidak ada bagian yang menggantung keluar alas"
+            ],
+            ans: 0, // A
+            exp: "Balok tingkat tiga <strong>S2_2_3</strong> memanjang hingga X = +2,5, melewati batas kanan alas bawah (X = +0,7), sehingga membentuk kantilever ke arah <strong>kanan (+X)</strong>."
+        },
+        {
+            no: 3,
+            q: "3. Perhatikan konstruksi bertingkat dari sudut isometrik standar. Terdapat satu blok kecil di belakang dinding tinggi yang sebagian tertutup dari depan. Jika kamera diputar ke TAMPAK BELAKANG (-Z), di mana blok kecil tersebut berada?",
+            blocks: [
+                { id: "S2_3_1", w: 3.6, h: 2.4, d: 1.0, x: 0.0,  y: 1.2,  z: 0.9,  tone: 0 },
+                { id: "S2_3_2", w: 3.6, h: 0.7, d: 2.6, x: 0.0,  y: 0.35, z: -0.2, tone: 1 },
+                { id: "S2_3_3", w: 1.1, h: 1.1, d: 1.1, x: -1.0, y: 1.25, z: -0.8, tone: 2 },
+                { id: "S2_3_4", w: 1.0, h: 1.6, d: 0.9, x: 1.1,  y: 1.5,  z: -0.7, tone: 0 }
+            ],
+            highlightIds: ["S2_3_3"],
+            reviewView: { pos: [-4.2, 4.8, -7.8], target: [0, 1.1, 0], label: "Belakang (-Z): Blok S2_3_3 Berada di Sisi -X (Kanan Layar saat Menghadap -Z)" },
+            opts: [
+                "A. Di bagian puncak paling atas dinding depan",
+                "B. Di bawah lantai dasar menembus bidang grid",
+                "C. Tepat di tengah-tengah sisi depan (+Z)",
+                "D. Terpisah jauh di luar alas bagian kanan",
+                "E. Berdiri di atas alas sisi belakang (-Z) pada koordinat X negatif (-X)"
+            ],
+            ans: 4, // E
+            exp: "Blok kubus <strong>S2_3_3</strong> berdiri di atas alas belakang (Z = -0,8) pada sisi X negatif (-1,0), terlindung dinding tinggi <strong>S2_3_1</strong> bila dilihat lurus dari depan."
+        },
+        {
+            no: 4,
+            q: "4. Bangun ruang berbentuk huruf 'H' tiga dimensi ini memiliki dua sayap memanjang (kiri dan kanan) yang dihubungkan palang tengah bertingkat. Jika dilihat dari TAMPAK ATAS, ada berapa cekungan/rongga terbuka yang terbentuk?",
+            blocks: [
+                { id: "S2_4_1", w: 1.0, h: 1.6, d: 3.6, x: -1.4, y: 0.8,  z: 0.0,  tone: 0 },
+                { id: "S2_4_2", w: 1.0, h: 1.6, d: 3.6, x: 1.4,  y: 0.8,  z: 0.0,  tone: 1 },
+                { id: "S2_4_3", w: 1.8, h: 1.0, d: 1.0, x: 0.0,  y: 0.5,  z: 0.0,  tone: 2 },
+                { id: "S2_4_4", w: 1.2, h: 0.8, d: 1.0, x: 0.0,  y: 1.4,  z: 0.0,  tone: 0 },
+                { id: "S2_4_5", w: 1.0, h: 0.7, d: 1.0, x: -1.4, y: 1.95, z: -1.1, tone: 1 }
+            ],
+            highlightIds: ["S2_4_1", "S2_4_2", "S2_4_3"],
+            reviewView: { pos: [0.01, 10.2, 0.01], target: [0, 0.8, 0], label: "Tampak Atas: 2 Cekungan Terbuka di Depan (+Z) dan Belakang (-Z)" },
+            opts: [
+                "A. 1 cekungan tertutup di bagian tengah",
+                "B. 2 cekungan terbuka (satu menghadap depan +Z dan satu menghadap belakang -Z)",
+                "C. 3 cekungan terbuka di sisi kiri (-X)",
+                "D. 4 cekungan terbuka di setiap sudut luar",
+                "E. Tidak ada cekungan karena seluruh bagian tertutup"
+            ],
+            ans: 1, // B
+            exp: "Palang penghubung tengah (<strong>S2_4_3</strong>) membagi ruang di antara dua sayap (<strong>S2_4_1, S2_4_2</strong>) menjadi <strong>2 cekungan terbuka</strong>: di sisi depan (+Z) dan belakang (-Z)."
+        },
+        {
+            no: 5,
+            q: "5. Konstruksi tangga berbelok (spiral siku) ini naik dari kanan-depan, berbelok ke belakang, lalu ke kiri-atas. Di kuadran manakah anak tangga tertinggi berada?",
+            blocks: [
+                { id: "S2_5_1", w: 1.4, h: 0.7, d: 1.4, x: 1.1,  y: 0.35, z: 1.1,  tone: 0 },
+                { id: "S2_5_2", w: 1.4, h: 1.4, d: 1.4, x: 1.1,  y: 0.7,  z: -0.5, tone: 1 },
+                { id: "S2_5_3", w: 1.4, h: 2.1, d: 1.4, x: -0.5, y: 1.05, z: -0.5, tone: 2 },
+                { id: "S2_5_4", w: 1.2, h: 2.8, d: 1.4, x: -1.8, y: 1.4,  z: 0.6,  tone: 0 }
+            ],
+            highlightIds: ["S2_5_4"],
+            reviewView: { pos: [-5.6, 5.8, 6.2], target: [-0.4, 1.4, 0.2], label: "Sudut Depan-Kiri: Pilar Tangga Tertinggi S2_5_4 di (-X, +Z)" },
+            opts: [
+                "A. Kuadran depan-kanan (+X, +Z)",
+                "B. Kuadran belakang-kanan (+X, -Z)",
+                "C. Tepat di pusat alas (0, 0)",
+                "D. Kuadran depan-kiri (-X, +Z)",
+                "E. Kuadran belakang-kiri (-X, -Z)"
+            ],
+            ans: 3, // D
+            exp: "Tangga naik berurutan: <strong>S2_5_1</strong> (+X,+Z) → <strong>S2_5_2</strong> (+X,-Z) → <strong>S2_5_3</strong> (-X,-Z) → puncak tertinggi <strong>S2_5_4</strong> di <strong>depan-kiri (-X, +Z)</strong>."
+        },
+        {
+            no: 6,
+            q: "6. Amati susunan balok silang bertingkat ini dari berbagai sisi. Jika Anda menekan tombol pandangan 'Kiri' (-X), blok manakah yang tampak paling dekat dengan kamera?",
+            blocks: [
+                { id: "S2_6_1", w: 3.8, h: 0.9, d: 1.2, x: 0.0,  y: 0.45, z: 0.0,  tone: 0 },
+                { id: "S2_6_2", w: 1.2, h: 0.9, d: 3.6, x: 0.0,  y: 0.45, z: 0.0,  tone: 1 },
+                { id: "S2_6_3", w: 1.1, h: 1.8, d: 1.1, x: -1.4, y: 1.35, z: 0.0,  tone: 2 },
+                { id: "S2_6_4", w: 1.1, h: 1.2, d: 1.1, x: 0.0,  y: 1.5,  z: 1.2,  tone: 0 }
+            ],
+            highlightIds: ["S2_6_3"],
+            reviewView: { pos: [-8.6, 3.4, 0.01], target: [0, 1.1, 0], label: "Tampak Kiri (-X): Menara S2_6_3 Berada Paling Dekat Kamera" },
+            opts: [
+                "A. Menara tinggi S2_6_3 yang berdiri di ujung paling kiri (-X)",
+                "B. Ujung balok mendatar di sisi paling kanan (+X)",
+                "C. Balok tingkat kedua di sisi belakang (-Z)",
+                "D. Bagian bawah alas yang menyentuh grid",
+                "E. Seluruh ujung balok berjarak sama dari sisi kiri"
+            ],
+            ans: 0, // A
+            exp: "Dari pandangan <strong>Kiri (-X)</strong>, menara tinggi <strong>S2_6_3</strong> (X = -1,4) berada di posisi paling dekat dengan pengamat dan menutupi bagian tengah di belakangnya."
+        },
+        {
+            no: 7,
+            q: "7. Bangun ruang ini memiliki dua lorong terowongan yang saling tegak lurus (satu arah depan-belakang, satu arah kiri-kanan) di bawah dek atap. Berapa jumlah pilar kaki yang menyangga dek atap tersebut?",
+            blocks: [
+                { id: "S2_7_1", w: 1.0, h: 1.6, d: 1.0, x: -1.3, y: 0.8,  z: 1.3,  tone: 0 },
+                { id: "S2_7_2", w: 1.0, h: 1.6, d: 1.0, x: 1.3,  y: 0.8,  z: 1.3,  tone: 1 },
+                { id: "S2_7_3", w: 1.0, h: 1.6, d: 1.0, x: -1.3, y: 0.8,  z: -1.3, tone: 2 },
+                { id: "S2_7_4", w: 1.0, h: 1.6, d: 1.0, x: 1.3,  y: 0.8,  z: -1.3, tone: 0 },
+                { id: "S2_7_5", w: 3.8, h: 0.7, d: 3.8, x: 0.0,  y: 1.95, z: 0.0,  tone: 1 },
+                { id: "S2_7_6", w: 1.4, h: 0.9, d: 1.4, x: 0.0,  y: 2.75, z: 0.0,  tone: 2 }
+            ],
+            highlightIds: ["S2_7_1", "S2_7_2", "S2_7_3", "S2_7_4"],
+            reviewView: { pos: [5.8, 3.6, 6.8], target: [0, 1.2, 0], label: "Sudut Rendah: 4 Pilar Sudut Menyangga Dek Atap & Kubah" },
+            opts: [
+                "A. 2 pilar di sisi depan saja",
+                "B. 3 pilar berbentuk segitiga",
+                "C. 5 pilar termasuk satu pilar di tengah",
+                "D. 4 pilar di keempat sudut bawah dek atap",
+                "E. 6 pilar berjajar di keliling luar"
+            ],
+            ans: 3, // D
+            exp: "Karena terowongan melintang terbuka dari depan-belakang maupun kiri-kanan, penyangga dek atap (<strong>S2_7_5</strong>) adalah <strong>4 pilar sudut</strong> (<strong>S2_7_1–S2_7_4</strong>)."
+        },
+        {
+            no: 8,
+            q: "8. Struktur bertingkat ini tersusun dari 7 balok berbeda ukuran dengan dua menara berbeda tinggi. Manakah pernyataan yang PALING TEPAT mengenai perbandingan sisi kiri (-X) dan kanan (+X)?",
+            blocks: [
+                { id: "S2_8_1", w: 4.2, h: 0.7, d: 2.2, x: 0.0,  y: 0.35, z: 0.0,  tone: 0 },
+                { id: "S2_8_2", w: 1.3, h: 1.8, d: 1.4, x: -1.3, y: 1.6,  z: -0.2, tone: 1 },
+                { id: "S2_8_3", w: 1.0, h: 0.9, d: 1.0, x: -1.3, y: 2.95, z: -0.2, tone: 2 },
+                { id: "S2_8_4", w: 1.4, h: 1.1, d: 1.4, x: 1.3,  y: 1.25, z: 0.2,  tone: 0 },
+                { id: "S2_8_5", w: 1.2, h: 0.7, d: 1.0, x: 0.0,  y: 1.05, z: 0.0,  tone: 1 },
+                { id: "S2_8_6", w: 0.8, h: 0.7, d: 0.9, x: -0.4, y: 1.05, z: 0.7,  tone: 2 },
+                { id: "S2_8_7", w: 0.8, h: 0.6, d: 0.8, x: 1.3,  y: 2.1,  z: 0.2,  tone: 0 }
+            ],
+            highlightIds: ["S2_8_2", "S2_8_3"],
+            reviewView: { pos: [0, 4.2, 8.8], target: [0, 1.5, 0], label: "Tampak Depan: Sisi Kiri (-X) Lebih Tinggi dari Sisi Kanan (+X)" },
+            opts: [
+                "A. Sisi kanan (+X) jauh lebih tinggi daripada sisi kiri (-X)",
+                "B. Sisi kiri dan sisi kanan simetris identik",
+                "C. Susunan di sisi kiri (-X) lebih tinggi totalnya dan posisinya lebih ke belakang (-Z) dibanding menara kanan",
+                "D. Tidak ada balok tingkat di atas alas pada sisi kiri",
+                "E. Menara kanan berada di luar batas alas dasar"
+            ],
+            ans: 2, // C
+            exp: "Menara kiri (<strong>S2_8_2 + S2_8_3</strong>) mencapai tinggi total 3,4 pada Z = -0,2 (lebih belakang), sedangkan menara kanan (<strong>S2_8_4 + S2_8_7</strong>) hanya 2,4 pada Z = +0,2."
+        },
+        {
+            no: 9,
+            q: "9. Perhatikan lubang vertikal (sumur tembus dari atas ke bawah) pada konstruksi ini. Jika dilihat dari TAMPAK ATAS, di bagian manakah lubang tersebut berada?",
+            blocks: [
+                { id: "S2_9_1", w: 3.8, h: 1.4, d: 1.1, x: 0.0,  y: 0.7,  z: 1.35,  tone: 0 },
+                { id: "S2_9_2", w: 3.8, h: 1.4, d: 1.1, x: 0.0,  y: 0.7,  z: -1.35, tone: 1 },
+                { id: "S2_9_3", w: 1.2, h: 1.4, d: 1.6, x: -1.3, y: 0.7,  z: 0.0,   tone: 2 },
+                { id: "S2_9_4", w: 1.6, h: 1.4, d: 1.6, x: 1.1,  y: 0.7,  z: 0.0,   tone: 0 },
+                { id: "S2_9_5", w: 1.5, h: 0.9, d: 1.1, x: 1.15, y: 1.85, z: -1.35, tone: 1 }
+            ],
+            highlightIds: ["S2_9_3", "S2_9_4"],
+            reviewView: { pos: [0.01, 10.2, 0.01], target: [0, 0.7, 0], label: "Tampak Atas: Lubang Sumur Bergeser Sedikit ke Kiri Pusat" },
+            opts: [
+                "A. Di sudut kanan-belakang (+X, -Z)",
+                "B. Di luar dinding depan (+Z)",
+                "C. Di atas balok tingkat kedua sebelah kanan",
+                "D. Di sudut kiri-depan (-X, +Z)",
+                "E. Di bagian tengah-dalam yang sedikit bergeser ke kiri (-X) karena dinding kanan lebih tebal"
+            ],
+            ans: 4, // E
+            exp: "Dinding kanan (<strong>S2_9_4</strong>, lebar 1,6) lebih tebal daripada dinding kiri (<strong>S2_9_3</strong>, lebar 1,2), sehingga rongga lubang bergeser sedikit ke kiri pusat."
+        },
+        {
+            no: 10,
+            q: "10. Bangun ruang ini memiliki bentuk seperti huruf 'L' bertingkat dengan satu jembatan kecil di bagian dalam. Jika objek diputar 180° mengelilingi sumbu vertikal (Y) dari posisi awal, di mana lengan panjang L akan berada?",
+            blocks: [
+                { id: "S2_10_1", w: 1.2, h: 1.2, d: 3.8, x: -1.3, y: 0.6,  z: 0.0,  tone: 0 },
+                { id: "S2_10_2", w: 2.6, h: 1.2, d: 1.2, x: 0.6,  y: 0.6,  z: 1.3,  tone: 1 },
+                { id: "S2_10_3", w: 1.2, h: 1.1, d: 1.4, x: -1.3, y: 1.75, z: -1.1, tone: 2 },
+                { id: "S2_10_4", w: 1.3, h: 0.7, d: 1.0, x: 0.0,  y: 0.35, z: 0.2,  tone: 0 }
+            ],
+            highlightIds: ["S2_10_1", "S2_10_3"],
+            reviewView: { pos: [-5.5, 5.8, -6.8], target: [0, 0.9, 0], label: "Setelah Rotasi 180° (Belakang): Lengan Panjang Berpindah ke Sisi +X" },
+            opts: [
+                "A. Tetap berada di sisi kiri layar (-X)",
+                "B. Berpindah ke sisi kanan (+X) dengan menara bertingkat di sisi depan (+Z)",
+                "C. Berada di bagian bawah menembus lantai",
+                "D. Melayang horizontal di atas jembatan kecil",
+                "E. Menghilang di belakang palang pendek"
+            ],
+            ans: 1, // B
+            exp: "Rotasi 180° terhadap sumbu Y membalikkan koordinat X dan Z: lengan kiri-belakang (<strong>S2_10_1 + S2_10_3</strong>) berpindah ke sisi <strong>kanan-depan (+X, +Z)</strong>."
+        },
+        {
+            no: 11,
+            q: "11. Perhatikan proyeksi dua dimensi dari sisi SAMPING KANAN (+X). Susunan siluet manakah yang paling sesuai dengan penampakan bangun ruang ini dari kanan?",
+            blocks: [
+                { id: "S2_11_1", w: 2.2, h: 0.8, d: 3.6, x: 0.0, y: 0.4,  z: 0.0,  tone: 0 },
+                { id: "S2_11_2", w: 1.6, h: 1.0, d: 1.2, x: 0.0, y: 1.3,  z: -1.2, tone: 1 },
+                { id: "S2_11_3", w: 1.2, h: 1.1, d: 1.0, x: 0.0, y: 2.35, z: -1.2, tone: 2 },
+                { id: "S2_11_4", w: 1.4, h: 0.9, d: 1.0, x: 0.0, y: 1.25, z: 1.3,  tone: 0 }
+            ],
+            highlightIds: ["S2_11_2", "S2_11_3", "S2_11_4"],
+            reviewView: { pos: [9.0, 2.8, 0.01], target: [0, 1.2, 0], label: "Tampak Kanan (+X): Tinggi 3 Tingkat di Belakang (-Z), 2 Tingkat di Depan (+Z)" },
+            opts: [
+                "A. Tinggi sama rata dari depan (+Z) sampai belakang (-Z)",
+                "B. Paling tinggi di bagian depan (+Z) dan rendah di belakang (-Z)",
+                "C. Paling tinggi tepat di bagian tengah dengan kedua ujung rendah",
+                "D. Bertingkat 3 di sisi belakang (-Z), rendah di tengah, dan bertingkat 2 di sisi depan (+Z)",
+                "E. Terpisah menjadi dua bagian tanpa alas penghubung"
+            ],
+            ans: 3, // D
+            exp: "Dari kanan (+X), sisi belakang (-Z) memiliki 3 tingkat (<strong>S2_11_1 + S2_11_2 + S2_11_3</strong>), bagian tengah hanya 1 tingkat alas, dan depan (+Z) memiliki 2 tingkat."
+        },
+        {
+            no: 12,
+            q: "12. Konstruksi gerbang ganda ini memiliki dua bukaan lorong sejajar dari depan (+Z) ke belakang (-Z). Berapa banyak dinding vertikal yang berdiri di atas pelat dasar?",
+            blocks: [
+                { id: "S2_12_1", w: 4.4, h: 0.6, d: 2.4, x: 0.0,  y: 0.3,  z: 0.0, tone: 0 },
+                { id: "S2_12_2", w: 0.8, h: 1.6, d: 2.4, x: -1.8, y: 1.4,  z: 0.0, tone: 1 },
+                { id: "S2_12_3", w: 0.8, h: 1.6, d: 2.4, x: 0.0,  y: 1.4,  z: 0.0, tone: 2 },
+                { id: "S2_12_4", w: 0.8, h: 1.6, d: 2.4, x: 1.8,  y: 1.4,  z: 0.0, tone: 1 },
+                { id: "S2_12_5", w: 4.4, h: 0.6, d: 2.4, x: 0.0,  y: 2.5,  z: 0.0, tone: 0 }
+            ],
+            highlightIds: ["S2_12_2", "S2_12_3", "S2_12_4"],
+            reviewView: { pos: [0, 3.4, 8.8], target: [0, 1.3, 0], label: "Tampak Depan: 3 Dinding Vertikal Membentuk 2 Lorong Sejajar" },
+            opts: [
+                "A. 3 dinding vertikal (kiri, tengah, dan kanan)",
+                "B. 2 dinding vertikal di sisi luar saja",
+                "C. 4 dinding vertikal yang membagi 3 lorong",
+                "D. 1 dinding vertikal di bagian tengah",
+                "E. 5 dinding vertikal bersusun"
+            ],
+            ans: 0, // A
+            exp: "Untuk membentuk 2 lorong terpisah di atas pelat dasar (<strong>S2_12_1</strong>), terdapat <strong>3 dinding vertikal</strong>: kiri (<strong>S2_12_2</strong>), tengah (<strong>S2_12_3</strong>), dan kanan (<strong>S2_12_4</strong>)."
+        },
+        {
+            no: 13,
+            q: "13. Bangun ruang berbentuk huruf 'T' terbalik ini memiliki tiga menara kecil di atas palang mendatarnya. Manakah menara kecil yang tingginya paling rendah?",
+            blocks: [
+                { id: "S2_13_1", w: 4.2, h: 0.9, d: 1.4, x: 0.0,  y: 0.45, z: 0.9,  tone: 0 },
+                { id: "S2_13_2", w: 1.3, h: 0.9, d: 2.4, x: 0.0,  y: 0.45, z: -0.9, tone: 1 },
+                { id: "S2_13_3", w: 0.9, h: 1.4, d: 0.9, x: -1.5, y: 1.6,  z: 0.9,  tone: 2 },
+                { id: "S2_13_4", w: 0.9, h: 0.7, d: 0.9, x: 0.0,  y: 1.25, z: 0.9,  tone: 0 },
+                { id: "S2_13_5", w: 0.9, h: 1.9, d: 0.9, x: 1.5,  y: 1.85, z: 0.9,  tone: 1 }
+            ],
+            highlightIds: ["S2_13_4"],
+            reviewView: { pos: [0, 4.0, 8.6], target: [0, 1.2, 0.3], label: "Tampak Depan: Menara Tengah S2_13_4 Paling Rendah" },
+            opts: [
+                "A. Menara di ujung paling kiri (-X)",
+                "B. Menara di ujung paling kanan (+X)",
+                "C. Menara di posisi tengah di atas palang depan",
+                "D. Batang belakang yang memanjang ke arah -Z",
+                "E. Ketiga menara memiliki tinggi yang sama persis"
+            ],
+            ans: 2, // C
+            exp: "Menara tengah (<strong>S2_13_4</strong>, tinggi 0,7) lebih rendah dibandingkan menara kiri (<strong>S2_13_3</strong>, tinggi 1,4) dan menara kanan (<strong>S2_13_5</strong>, tinggi 1,9)."
+        },
+        {
+            no: 14,
+            q: "14. Susunan anak tangga piramida terpotong ini memiliki lubang kotak tepat di puncaknya. Jika dilihat dari TAMPAK DEPAN (+Z), apakah lubang puncak tersebut terlihat?",
+            blocks: [
+                { id: "S2_14_1", w: 4.0, h: 0.8, d: 4.0, x: 0.0,  y: 0.4,  z: 0.0,  tone: 0 },
+                { id: "S2_14_2", w: 3.0, h: 0.8, d: 0.8, x: 0.0,  y: 1.2,  z: 1.1,  tone: 1 },
+                { id: "S2_14_3", w: 3.0, h: 0.8, d: 0.8, x: 0.0,  y: 1.2,  z: -1.1, tone: 1 },
+                { id: "S2_14_4", w: 0.8, h: 0.8, d: 1.4, x: -1.1, y: 1.2,  z: 0.0,  tone: 2 },
+                { id: "S2_14_5", w: 0.8, h: 0.8, d: 1.4, x: 1.1,  y: 1.2,  z: 0.0,  tone: 2 }
+            ],
+            highlightIds: ["S2_14_2"],
+            reviewView: { pos: [0, 2.2, 8.6], target: [0, 0.9, 0], label: "Tampak Depan Sejajar: Dinding S2_14_2 Menutupi Cekungan Tengah" },
+            opts: [
+                "A. Terlihat jelas menembus sampai ke dasar lantai",
+                "B. Terlihat di sisi kiri luar pelat dasar",
+                "C. Terlihat sebagai dua lubang terpisah di depan",
+                "D. Terlihat karena dinding depan lebih rendah dari alas",
+                "E. Tidak terlihat dari tampak depan sejajar karena tertutup dinding bingkai tingkat dua"
+            ],
+            ans: 4, // E
+            exp: "Cekungan puncak dikelilingi empat balok tingkat dua (<strong>S2_14_2–S2_14_5</strong>) yang sama tinggi, sehingga dari tampak depan sejajar lubangnya <strong>tertutup dinding depan</strong>."
+        },
+        {
+            no: 15,
+            q: "15. Bangun ruang ini memiliki dua sayap bertingkat di belakang dan satu tonjolan rendah di depan. Jika dilihat dari TAMPAK BAWAH, bentuk bidang alas yang menyentuh lantai menyerupai huruf apa?",
+            blocks: [
+                { id: "S2_15_1", w: 3.8, h: 0.9, d: 1.2, x: 0.0,  y: 0.45, z: -1.0, tone: 0 },
+                { id: "S2_15_2", w: 1.2, h: 0.9, d: 2.2, x: 0.0,  y: 0.45, z: 0.7,  tone: 1 },
+                { id: "S2_15_3", w: 1.1, h: 1.4, d: 1.1, x: -1.3, y: 1.6,  z: -1.0, tone: 2 },
+                { id: "S2_15_4", w: 1.1, h: 1.0, d: 1.1, x: 1.3,  y: 1.4,  z: -1.0, tone: 0 }
+            ],
+            highlightIds: ["S2_15_1", "S2_15_2"],
+            reviewView: { pos: [0.01, -9.2, 0.01], target: [0, 0.4, 0], label: "Tampak Bawah: Bidang Dasar Membentuk Huruf T" },
+            opts: [
+                "A. Huruf 'O' berlubang di tengah",
+                "B. Huruf 'T' (palang melintang di belakang dan satu batang ke depan)",
+                "C. Huruf 'I' lurus tanpa cabang samping",
+                "D. Huruf 'U' dengan dua cabang ke depan",
+                "E. Segitiga siku-siku padat"
+            ],
+            ans: 1, // B
+            exp: "Dari tampak bawah, hanya lapisan dasar (<strong>S2_15_1</strong> melintang di -Z dan <strong>S2_15_2</strong> memanjang ke +Z) yang terlihat, membentuk huruf <strong>'T'</strong>."
+        },
+        {
+            no: 16,
+            q: "16. Perhatikan 6 balok yang membentuk tangga berongga ini. Berapa jumlah balok yang TIDAK menyentuh bidang lantai dasar (Y = 0) secara langsung?",
+            blocks: [
+                { id: "S2_16_1", w: 1.4, h: 0.8, d: 2.2, x: -1.4, y: 0.4,  z: 0.0,  tone: 0 },
+                { id: "S2_16_2", w: 1.4, h: 0.8, d: 2.2, x: 0.0,  y: 0.4,  z: 0.0,  tone: 1 },
+                { id: "S2_16_3", w: 1.4, h: 0.8, d: 2.2, x: 1.4,  y: 0.4,  z: 0.0,  tone: 2 },
+                { id: "S2_16_4", w: 1.4, h: 0.8, d: 1.8, x: 0.0,  y: 1.2,  z: 0.0,  tone: 0 },
+                { id: "S2_16_5", w: 1.4, h: 0.8, d: 1.8, x: 1.4,  y: 1.2,  z: 0.0,  tone: 1 },
+                { id: "S2_16_6", w: 1.2, h: 0.9, d: 1.2, x: 1.4,  y: 2.05, z: 0.0,  tone: 2 }
+            ],
+            highlightIds: ["S2_16_4", "S2_16_5", "S2_16_6"],
+            reviewView: { pos: [5.4, 4.8, 7.2], target: [0.2, 1.0, 0], label: "Isometrik: 3 Balok Tingkat Atas Berada di Atas Lapisan Dasar" },
+            opts: [
+                "A. 1 balok saja",
+                "B. 2 balok saja",
+                "C. 3 balok (2 balok di tingkat kedua dan 1 balok di tingkat ketiga)",
+                "D. 4 balok",
+                "E. 5 balok"
+            ],
+            ans: 2, // C
+            exp: "Tiga balok bawah (<strong>S2_16_1, S2_16_2, S2_16_3</strong>) menyentuh lantai, sedangkan <strong>3 balok tingkat atas</strong> (<strong>S2_16_4, S2_16_5, S2_16_6</strong>) bertumpu di atasnya."
+        },
+        {
+            no: 17,
+            q: "17. Bangun ruang ini memiliki jembatan atas yang menghubungkan blok depan-kiri dengan blok belakang-kanan secara diagonal. Arah kemiringan orientasi jembatan atas tersebut adalah dari...",
+            blocks: [
+                { id: "S2_17_1", w: 1.4, h: 1.8, d: 1.4, x: -1.2, y: 0.9,  z: 1.1,  tone: 0 },
+                { id: "S2_17_2", w: 1.4, h: 1.8, d: 1.4, x: 1.2,  y: 0.9,  z: -1.1, tone: 1 },
+                { id: "S2_17_3", w: 1.4, h: 0.8, d: 1.4, x: 0.0,  y: 1.4,  z: 0.0,  tone: 2 },
+                { id: "S2_17_4", w: 3.8, h: 0.6, d: 3.6, x: 0.0,  y: 0.3,  z: 0.0,  tone: 0 }
+            ],
+            highlightIds: ["S2_17_1", "S2_17_3", "S2_17_2"],
+            reviewView: { pos: [0.01, 10.0, 0.01], target: [0, 1.0, 0], label: "Tampak Atas: Susunan Diagonal dari Depan-Kiri (-X,+Z) ke Belakang-Kanan (+X,-Z)" },
+            opts: [
+                "A. Depan-kiri (-X, +Z) melintasi pusat menuju belakang-kanan (+X, -Z)",
+                "B. Depan-kanan (+X, +Z) menuju belakang-kiri (-X, -Z)",
+                "C. Lurus sejajar sumbu X dari kiri ke kanan tanpa perubahan Z",
+                "D. Lurus sejajar sumbu Z dari depan ke belakang tanpa perubahan X",
+                "E. Melingkar penuh mengelilingi tepi luar alas"
+            ],
+            ans: 0, // A
+            exp: "Blok <strong>S2_17_1</strong> berada di depan-kiri (-1,2; +1,1), blok tengah <strong>S2_17_3</strong> di pusat (0; 0), dan blok <strong>S2_17_2</strong> di belakang-kanan (+1,2; -1,1)."
+        },
+        {
+            no: 18,
+            q: "18. Amati konstruksi bertingkat dengan menara kembar di depan dan dinding tunggal di belakang. Jika diamati dari TAMPAK BELAKANG (-Z), bagian manakah yang paling menonjol ke atas?",
+            blocks: [
+                { id: "S2_18_1", w: 3.8, h: 0.8, d: 3.2, x: 0.0,  y: 0.4,  z: 0.0,  tone: 0 },
+                { id: "S2_18_2", w: 1.1, h: 1.5, d: 1.1, x: -1.2, y: 1.55, z: 0.9,  tone: 1 },
+                { id: "S2_18_3", w: 1.1, h: 1.5, d: 1.1, x: 1.2,  y: 1.55, z: 0.9,  tone: 1 },
+                { id: "S2_18_4", w: 2.8, h: 1.1, d: 0.9, x: 0.0,  y: 1.35, z: -1.0, tone: 2 },
+                { id: "S2_18_5", w: 1.0, h: 1.2, d: 0.9, x: 0.0,  y: 2.5,  z: -1.0, tone: 0 }
+            ],
+            highlightIds: ["S2_18_5"],
+            reviewView: { pos: [0, 4.2, -8.6], target: [0, 1.5, 0], label: "Tampak Belakang (-Z): Menara Tengah Belakang S2_18_5 Paling Tinggi" },
+            opts: [
+                "A. Kedua menara kembar di sisi depan (+Z)",
+                "B. Sudut paling kiri pelat dasar",
+                "C. Sudut paling kanan pelat dasar",
+                "D. Celah kosong di antara menara depan",
+                "E. Puncak menara tengah di atas dinding belakang (-Z)"
+            ],
+            ans: 4, // E
+            exp: "Blok <strong>S2_18_5</strong> di atas dinding belakang (-Z) mencapai ketinggian total 3,1, lebih tinggi daripada menara kembar depan (2,3)."
+        },
+        {
+            no: 19,
+            q: "19. Bangun ruang ini memiliki dua tingkat berlubang yang disusun berselang-seling. Dari pandangan manakah seluruh sisi luarnya terlihat paling simetris (kiri dan kanan seimbang)?",
+            blocks: [
+                { id: "S2_19_1", w: 4.0, h: 0.8, d: 2.4, x: 0.0,  y: 0.4,  z: 0.0,  tone: 0 },
+                { id: "S2_19_2", w: 1.1, h: 1.2, d: 1.8, x: -1.3, y: 1.4,  z: -0.2, tone: 1 },
+                { id: "S2_19_3", w: 1.1, h: 1.2, d: 1.8, x: 1.3,  y: 1.4,  z: -0.2, tone: 1 },
+                { id: "S2_19_4", w: 1.4, h: 0.9, d: 1.2, x: 0.0,  y: 1.25, z: 0.5,  tone: 2 },
+                { id: "S2_19_5", w: 2.6, h: 0.6, d: 1.0, x: 0.0,  y: 2.3,  z: -0.2, tone: 0 }
+            ],
+            highlightIds: ["S2_19_2", "S2_19_3", "S2_19_5"],
+            reviewView: { pos: [0, 4.0, 8.6], target: [0, 1.3, 0], label: "Tampak Depan (+Z): Simetri Bilateral Sempurna Kiri & Kanan" },
+            opts: [
+                "A. Dari pandangan Samping Kiri (-X)",
+                "B. Dari pandangan Depan (+Z) maupun Belakang (-Z) karena simetris terhadap sumbu X = 0",
+                "C. Dari pandangan Samping Kanan (+X)",
+                "D. Dari sudut miring atas kiri saja",
+                "E. Tidak ada satu pun sisi yang simetris"
+            ],
+            ans: 1, // B
+            exp: "Seluruh komponen disusun simetris terhadap bidang tengah X = 0 (<strong>S2_19_2</strong> di X = -1,3 dan <strong>S2_19_3</strong> di X = +1,3), sehingga tampak <strong>Depan (+Z)</strong> dan <strong>Belakang (-Z)</strong> simetris kiri-kanan."
+        },
+        {
+            no: 20,
+            q: "20. Konstruksi kompleks akhir ini menggabungkan alas besar, dua pilar berbeda ukuran, jembatan penghubung, dan blok puncak. Berapa total keseluruhan balok penyusun bangun ruang ini?",
+            blocks: [
+                { id: "S2_20_1", w: 4.2, h: 0.7, d: 3.0, x: 0.0,  y: 0.35, z: 0.0,  tone: 0 },
+                { id: "S2_20_2", w: 1.2, h: 1.8, d: 1.2, x: -1.3, y: 1.6,  z: 0.7,  tone: 1 },
+                { id: "S2_20_3", w: 1.2, h: 1.8, d: 1.2, x: 1.3,  y: 1.6,  z: -0.7, tone: 2 },
+                { id: "S2_20_4", w: 3.4, h: 0.6, d: 1.0, x: 0.0,  y: 2.8,  z: 0.0,  tone: 0 },
+                { id: "S2_20_5", w: 1.0, h: 0.9, d: 1.0, x: 0.0,  y: 3.55, z: 0.0,  tone: 1 },
+                { id: "S2_20_6", w: 1.1, h: 0.8, d: 1.1, x: 1.3,  y: 1.1,  z: 0.8,  tone: 2 },
+                { id: "S2_20_7", w: 1.1, h: 0.8, d: 1.1, x: -1.3, y: 1.1,  z: -0.8, tone: 0 }
+            ],
+            highlightIds: ["S2_20_1", "S2_20_2", "S2_20_3", "S2_20_4", "S2_20_5", "S2_20_6", "S2_20_7"],
+            reviewView: { pos: [6.0, 5.8, 7.6], target: [0, 1.8, 0], label: "Isometrik: Total 7 Balok Penyusun Konstruksi Kompleks" },
+            opts: [
+                "A. 5 balok penyusun",
+                "B. 6 balok penyusun",
+                "C. 8 balok penyusun",
+                "D. 7 balok penyusun (1 alas, 2 pilar tinggi, 2 blok sudut rendah, 1 jembatan atas, dan 1 puncak)",
+                "E. 9 balok penyusun"
+            ],
+            ans: 3, // D
+            exp: "Tersusun dari 1 alas (<strong>S2_20_1</strong>), 2 pilar tinggi (<strong>S2_20_2, S2_20_3</strong>), 2 blok sudut rendah (<strong>S2_20_6, S2_20_7</strong>), 1 jembatan atas (<strong>S2_20_4</strong>), dan 1 kubus puncak (<strong>S2_20_5</strong>) = <strong>7 balok</strong>."
+        }
+    ];
+
+    /* =========================================================================
+       THREE.JS 3D ENGINE (MAIN VIEWER & REVIEW VIEWERS)
+       ========================================================================= */
+    let mainScene, mainCamera, mainRenderer, mainControls, mainGroup;
+    let reviewScenes = [];
+
+    function createBlockMesh(b, isHighlighted) {
+        const geo = new THREE.BoxGeometry(b.w, b.h, b.d);
+        const tones = [0x1e3a5f, 0x334155, 0x475569];
+        const baseColor = isHighlighted ? 0xdc2626 : (tones[b.tone % tones.length] || 0x1e3a5f);
+
+        const mat = new THREE.MeshStandardMaterial({
+            color: baseColor,
+            roughness: 0.45,
+            metalness: 0.1
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(b.x, b.y, b.z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+
+        const edges = new THREE.EdgesGeometry(geo);
+        const lineMat = new THREE.LineBasicMaterial({
+            color: isHighlighted ? 0x7f1d1d : 0x0f172a
+        });
+        mesh.add(new THREE.LineSegments(edges, lineMat));
+
+        return mesh;
+    }
+
+    function initMain3DViewer() {
+        const container = document.getElementById("main-3d-canvas");
+        if (!container) return;
+
+        container.querySelectorAll("canvas").forEach(c => c.remove());
+
+        const width = container.clientWidth || 600;
+        const height = container.clientHeight || 340;
+
+        mainScene = new THREE.Scene();
+        mainScene.background = new THREE.Color(0xf8fafc);
+
+        mainCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+        mainCamera.position.set(6.5, 5.8, 7.2);
+
+        mainRenderer = new THREE.WebGLRenderer({ antialias: true });
+        mainRenderer.setSize(width, height);
+        mainRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(mainRenderer.domElement);
+
+        mainScene.add(new THREE.AmbientLight(0xffffff, 0.72));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+        dirLight.position.set(10, 16, 12);
+        mainScene.add(dirLight);
+
+        const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
+        fillLight.position.set(-10, 6, -10);
+        mainScene.add(fillLight);
+
+        mainScene.add(new THREE.GridHelper(12, 12, 0xcbd5e1, 0xe2e8f0));
+
+        mainGroup = new THREE.Group();
+        mainScene.add(mainGroup);
+
+        if (typeof THREE.OrbitControls !== "undefined") {
+            mainControls = new THREE.OrbitControls(mainCamera, mainRenderer.domElement);
+            mainControls.enableDamping = true;
+            mainControls.dampingFactor = 0.08;
+            mainControls.target.set(0, 0.9, 0);
+            mainControls.update();
+        }
+
+        window.addEventListener("resize", () => {
+            if (!container || !mainRenderer || !mainCamera) return;
+            const w = container.clientWidth || 600;
+            const h = container.clientHeight || 340;
+            mainCamera.aspect = w / h;
+            mainCamera.updateProjectionMatrix();
+            mainRenderer.setSize(w, h);
+        });
+
+        animateMain3D();
+    }
+
+    function animateMain3D() {
+        requestAnimationFrame(animateMain3D);
+        if (mainControls) mainControls.update();
+        if (mainRenderer && mainScene && mainCamera) {
+            mainRenderer.render(mainScene, mainCamera);
+        }
+    }
+
+    function renderMainQuestionGeometry(qObj) {
+        if (!mainScene) initMain3DViewer();
+        if (!mainGroup) return;
+
+        while (mainGroup.children.length > 0) {
+            mainGroup.remove(mainGroup.children[0]);
+        }
+
+        qObj.blocks.forEach(b => {
+            mainGroup.add(createBlockMesh(b, false));
+        });
+
+        setMainCameraView("iso");
+    }
+
+    function setMainCameraView(viewType) {
+        if (!mainCamera) return;
+        const target = new THREE.Vector3(0, 0.9, 0);
+        const views = {
+            iso: [6.5, 5.8, 7.2],
+            front: [0, 1.5, 10.0],
+            back: [0, 1.5, -10.0],
+            left: [-10.0, 1.5, 0],
+            right: [10.0, 1.5, 0],
+            top: [0.01, 10.5, 0.01],
+            bottom: [0.01, -8.5, 0.01]
+        };
+        const posArr = views[viewType] || views.iso;
+        mainCamera.position.set(posArr[0], posArr[1], posArr[2]);
+        if (mainControls) {
+            mainControls.target.copy(target);
+            mainControls.update();
+        } else {
+            mainCamera.lookAt(target);
+        }
+    }
+
+    function zoomMainCamera(factor) {
+        if (!mainCamera) return;
+        const target = mainControls ? mainControls.target.clone() : new THREE.Vector3(0, 0.9, 0);
+        const offset = mainCamera.position.clone().sub(target);
+        offset.multiplyScalar(factor);
+        const dist = offset.length();
+        if (dist >= 3.0 && dist <= 24) {
+            mainCamera.position.copy(target).add(offset);
+            if (mainControls) mainControls.update();
+        }
+    }
+
+    function initReview3DViewers() {
+        reviewScenes = [];
+        rawKecerdasan.forEach((qObj, idx) => {
+            const box = document.getElementById("review-3d-" + idx);
+            if (!box) return;
+            box.innerHTML = "";
+
+            const w = box.clientWidth || 500;
+            const h = box.clientHeight || 250;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8fafc);
+
+            const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+            const vPos = (qObj.reviewView && qObj.reviewView.pos) ? qObj.reviewView.pos : [6.5, 5.8, 7.2];
+            const vTarget = (qObj.reviewView && qObj.reviewView.target) ? qObj.reviewView.target : [0, 0.9, 0];
+            camera.position.set(vPos[0], vPos[1], vPos[2]);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            box.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(10, 15, 12);
+            scene.add(dirLight);
+            scene.add(new THREE.GridHelper(12, 12, 0xcbd5e1, 0xe2e8f0));
+
+            const group = new THREE.Group();
+            const highlights = qObj.highlightIds || [];
+            qObj.blocks.forEach(b => {
+                group.add(createBlockMesh(b, highlights.includes(b.id)));
+            });
+            scene.add(group);
+
+            let controls = null;
+            if (typeof THREE.OrbitControls !== "undefined") {
+                controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.target.set(vTarget[0], vTarget[1], vTarget[2]);
+                controls.update();
+            } else {
+                camera.lookAt(vTarget[0], vTarget[1], vTarget[2]);
+            }
+
+            reviewScenes.push({ scene, camera, renderer, controls });
+        });
+
+        animateReview3D();
+    }
+
+    function animateReview3D() {
+        if (!reviewScenes.length) return;
+        requestAnimationFrame(animateReview3D);
+        reviewScenes.forEach(item => {
+            if (item.controls) item.controls.update();
+            item.renderer.render(item.scene, item.camera);
+        });
+    }
+
+    /* =========================================================================
+       TEST FLOW, AUTO-NEXT, SCORING & GOOGLE SHEETS REKAP (NAMA & NILAI)
+       ========================================================================= */
+    function showSection(secName) {
+        ["start", "kecerdasan", "result", "review"].forEach(s => {
+            const el = document.getElementById("sec-" + s);
+            if (el) el.style.display = (s === secName) ? "block" : "none";
+        });
+        window.scrollTo(0, 0);
+    }
+
+    function startFullSimulation() {
+        const inputEl = document.getElementById("inputNama");
+        const val = (inputEl ? inputEl.value : "").trim();
+        if (!val) {
+            alert("Nama peserta wajib diisi terlebih dahulu sebelum memulai tes.");
+            if (inputEl) inputEl.focus();
+            return;
+        }
+        if (autoNextTimer) clearTimeout(autoNextTimer);
+
+        pName = val;
+        currentSessionId = "SERI2_" + Date.now() + "_" + Math.random().toString(36).substr(2, 7);
+        waktuMulai = new Date().toLocaleString("id-ID");
+        rekapSentSuccess = false;
+
+        const sidebarEl = document.getElementById("sidebarPeserta");
+        if (sidebarEl) sidebarEl.textContent = "PESERTA: " + pName.toUpperCase();
+
+        simulationResult = {
+            kecerdasan: { userAns: {}, benar: 0, ws: 0, kategori: "" }
+        };
+        currentIdx_Kecerdasan = 0;
+        timerLeft = 1200; // 20 menit
+
+        flushPendingQueue();
+        showSection("kecerdasan");
+        initMain3DViewer();
+        loadQuestion_Kecerdasan(0);
+        startTimer();
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timerLeft--;
+            updateTimerDisplay();
+            if (timerLeft <= 0) {
+                clearInterval(timerInterval);
+                finishSimulation();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(Math.max(0, timerLeft) / 60);
+        const secs = Math.max(0, timerLeft) % 60;
+        const tEl = document.getElementById("timer");
+        if (tEl) {
+            tEl.textContent = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+        }
+    }
+
+    function loadQuestion_Kecerdasan(idx) {
+        if (autoNextTimer) {
+            clearTimeout(autoNextTimer);
+            autoNextTimer = null;
+        }
+
+        currentIdx_Kecerdasan = idx;
+        const qObj = rawKecerdasan[idx];
+        if (!qObj) return;
+
+        document.getElementById("k-q-no").textContent = "Soal " + qObj.no + " dari " + rawKecerdasan.length;
+        document.getElementById("k-q-diff").textContent = "MENENGAH KOMPLEKS • +" + SCORE_PER_QUESTION + " POIN";
+        document.getElementById("k-q-text").textContent = qObj.q;
+
+        const optsContainer = document.getElementById("k-options");
+        optsContainer.innerHTML = "";
+        const selectedVal = simulationResult.kecerdasan.userAns[idx];
+
+        qObj.opts.forEach((optText, optIdx) => {
+            const div = document.createElement("div");
+            div.className = "opt" + (selectedVal === optIdx ? " selected" : "");
+            div.textContent = optText;
+            div.onclick = () => {
+                simulationResult.kecerdasan.userAns[idx] = optIdx;
+                renderNavGrid();
+
+                optsContainer.querySelectorAll(".opt").forEach((el, i) => {
+                    el.classList.toggle("selected", i === optIdx);
+                });
+
+                // AUTO-NEXT OTOMATIS SETELAH PILIH JAWABAN
+                autoNextTimer = setTimeout(() => {
+                    if (currentIdx_Kecerdasan < rawKecerdasan.length - 1) {
+                        loadQuestion_Kecerdasan(currentIdx_Kecerdasan + 1);
+                    } else {
+                        finishSimulation();
+                    }
+                }, 220);
+            };
+            optsContainer.appendChild(div);
+        });
+
+        const nextBtn = document.getElementById("k-btn-next");
+        if (nextBtn) {
+            nextBtn.textContent = (idx === rawKecerdasan.length - 1) ? "Selesai & Lihat Nilai" : "Selanjutnya";
+        }
+
+        renderNavGrid();
+        renderMainQuestionGeometry(qObj);
+    }
+
+    function renderNavGrid() {
+        const navGrid = document.getElementById("k-navGrid");
+        if (!navGrid) return;
+        navGrid.innerHTML = "";
+
+        rawKecerdasan.forEach((qObj, idx) => {
+            const btn = document.createElement("div");
+            btn.className = "nav-item";
+            if (simulationResult.kecerdasan.userAns[idx] !== undefined) {
+                btn.classList.add("filled");
+            }
+            if (idx === currentIdx_Kecerdasan) {
+                btn.classList.add("active");
+            }
+            btn.textContent = qObj.no;
+            btn.onclick = () => loadQuestion_Kecerdasan(idx);
+            navGrid.appendChild(btn);
+        });
+    }
+
+    function prevQ_Kecerdasan() {
+        if (currentIdx_Kecerdasan > 0) {
+            loadQuestion_Kecerdasan(currentIdx_Kecerdasan - 1);
+        }
+    }
+
+    function nextQ_Kecerdasan() {
+        if (currentIdx_Kecerdasan < rawKecerdasan.length - 1) {
+            loadQuestion_Kecerdasan(currentIdx_Kecerdasan + 1);
+        } else {
+            finishSimulation();
+        }
+    }
+
+    function calculateScore() {
+        let benarCount = 0;
+        rawKecerdasan.forEach((qObj, idx) => {
+            if (simulationResult.kecerdasan.userAns[idx] === qObj.ans) {
+                benarCount++;
+            }
+        });
+
+        const totalSoal = rawKecerdasan.length;
+        const nilaiAkhir = benarCount * SCORE_PER_QUESTION; // 20 soal x 5 = 100
+        let kategori = "Perlu Latihan Lanjutan";
+        if (nilaiAkhir >= 85) kategori = "Sangat Baik";
+        else if (nilaiAkhir >= 70) kategori = "Baik";
+        else if (nilaiAkhir >= 50) kategori = "Cukup";
+
+        simulationResult.kecerdasan.benar = benarCount;
+        simulationResult.kecerdasan.ws = nilaiAkhir;
+        simulationResult.kecerdasan.kategori = kategori;
+
+        return { benarCount, totalSoal, nilaiAkhir, kategori };
+    }
+
+    function buildRekapPayload() {
+        const cleanNama = (pName || document.getElementById("inputNama")?.value || "PESERTA").trim();
+        const { benarCount, totalSoal, nilaiAkhir, kategori } = calculateScore();
+        const waktuSekarang = new Date().toLocaleString("id-ID");
+
+        return {
+            sessionId: currentSessionId || ("SERI2_" + Date.now()),
+            timestamp: waktuSekarang,
+            Timestamp: waktuSekarang,
+            waktu: waktuSekarang,
+            Waktu: waktuSekarang,
+            tanggal: waktuSekarang,
+            Tanggal: waktuSekarang,
+            waktuMulai: waktuMulai || waktuSekarang,
+            waktuSelesai: waktuSekarang,
+            nama: cleanNama,
+            Nama: cleanNama,
+            NAMA: cleanNama,
+            name: cleanNama,
+            Name: cleanNama,
+            NAME: cleanNama,
+            namaPeserta: cleanNama,
+            NamaPeserta: cleanNama,
+            nama_peserta: cleanNama,
+            NAMA_PESERTA: cleanNama,
+            peserta: cleanNama,
+            Peserta: cleanNama,
+            namaLengkap: cleanNama,
+            NamaLengkap: cleanNama,
+            nama_lengkap: cleanNama,
+            fullName: cleanNama,
+            user: cleanNama,
+            username: cleanNama,
+            nilai: String(nilaiAkhir),
+            Nilai: String(nilaiAkhir),
+            NILAI: String(nilaiAkhir),
+            nilaiAkhir: String(nilaiAkhir),
+            NilaiAkhir: String(nilaiAkhir),
+            nilai_akhir: String(nilaiAkhir),
+            skor: String(nilaiAkhir),
+            Skor: String(nilaiAkhir),
+            score: String(nilaiAkhir),
+            Score: String(nilaiAkhir),
+            totalNilai: String(nilaiAkhir),
+            totalSkor: String(nilaiAkhir),
+            benar: String(benarCount),
+            Benar: String(benarCount),
+            jumlahBenar: String(benarCount),
+            totalSoal: String(totalSoal),
+            kategori: kategori,
+            Kategori: kategori,
+            jenisTes: "CAT VISUALISASI SPASIAL 3D - SERI 2 (MENENGAH KOMPLEKS)",
+            JenisTes: "CAT VISUALISASI SPASIAL 3D - SERI 2 (MENENGAH KOMPLEKS)",
+            jenis_tes: "CAT VISUALISASI SPASIAL 3D - SERI 2 (MENENGAH KOMPLEKS)",
+            modul: "CAT VISUALISASI SPASIAL 3D - SERI 2 (MENENGAH KOMPLEKS)",
+            Modul: "CAT VISUALISASI SPASIAL 3D - SERI 2 (MENENGAH KOMPLEKS)",
+            subtes: "Spasial 3D Seri 2 (Menengah Kompleks - 20 Soal)",
+            Subtes: "Spasial 3D Seri 2 (Menengah Kompleks - 20 Soal)"
+        };
+    }
+
+    function saveToPendingQueue(payload) {
+        try {
+            const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+            const list = raw ? JSON.parse(raw) : [];
+            const filtered = list.filter(item => item.sessionId !== payload.sessionId);
+            filtered.push(payload);
+            localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(filtered));
+        } catch (_) {}
+    }
+
+    function removeFromPendingQueue(sessionId) {
+        try {
+            const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+            if (!raw) return;
+            const list = JSON.parse(raw).filter(item => item.sessionId !== sessionId);
+            localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(list));
+        } catch (_) {}
+    }
+
+    function getSheetRowValues(payload) {
+        const ts = payload.timestamp || new Date().toLocaleString("id-ID");
+        const nama = payload.nama || "PESERTA";
+        const nilai = String(payload.nilai || "0");
+        const benar = String(payload.benar || "0");
+        const totalSoal = String(payload.totalSoal || "20");
+        const kategori = payload.kategori || "";
+        const jenisTes = payload.jenisTes || "CAT VISUALISASI SPASIAL 3D";
+        const sessionId = payload.sessionId || "";
+        return [ts, nama, nilai, benar, totalSoal, kategori, jenisTes, sessionId];
+    }
+
+    function submitViaHiddenForm(payload, extraFields = {}) {
+        try {
+            const form = document.createElement("form");
+            form.method = "POST";
+            form.action = APP_SCRIPT_URL;
+            form.target = "gsheet_hidden_frame";
+            form.style.display = "none";
+
+            const combined = Object.assign({}, payload, extraFields);
+            Object.keys(combined).forEach(key => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = key;
+                input.value = combined[key] !== undefined && combined[key] !== null ? String(combined[key]) : "";
+                form.appendChild(input);
+            });
+
+            document.body.appendChild(form);
+            form.submit();
+            setTimeout(() => {
+                if (form.parentNode) form.parentNode.removeChild(form);
+            }, 1500);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function sendPayloadToSheet(payload) {
+        if (!APP_SCRIPT_URL) return Promise.resolve(false);
+
+        const rowArr = getSheetRowValues(payload);
+        const enriched = Object.assign({}, payload, {
+            sheet: "HasilTryout",
+            sheetName: "HasilTryout",
+            tab: "HasilTryout",
+            namaSheet: "HasilTryout",
+            action: "save",
+            rows: JSON.stringify([rowArr]),
+            values: JSON.stringify([rowArr]),
+            data: JSON.stringify(payload),
+            payload: JSON.stringify(payload)
+        });
+
+        const params = new URLSearchParams();
+        Object.keys(enriched).forEach(k => {
+            params.append(k, enriched[k] !== undefined && enriched[k] !== null ? String(enriched[k]) : "");
+        });
+
+        // 1. Form POST standar (application/x-www-form-urlencoded) ke hidden iframe
+        submitViaHiddenForm(enriched);
+
+        // 2. Form POST multipart/form-data (sering dipakai skrip e.parameter di GAS)
+        try {
+            const mpForm = document.createElement("form");
+            mpForm.method = "POST";
+            mpForm.action = APP_SCRIPT_URL;
+            mpForm.enctype = "multipart/form-data";
+            mpForm.target = "gsheet_hidden_frame";
+            mpForm.style.display = "none";
+
+            const coreKeys = ["nama", "Nama", "NAMA", "name", "Name", "namaPeserta", "NamaPeserta", "nama_peserta", "peserta", "namaLengkap", "nama_lengkap", "nilai", "Nilai", "nilaiAkhir", "skor", "score", "benar", "totalSoal", "kategori", "jenisTes", "modul", "subtes", "waktu", "timestamp", "sheet", "rows"];
+            coreKeys.forEach(key => {
+                const inp = document.createElement("input");
+                inp.type = "hidden";
+                inp.name = key;
+                inp.value = enriched[key] !== undefined ? String(enriched[key]) : "";
+                mpForm.appendChild(inp);
+            });
+            document.body.appendChild(mpForm);
+            mpForm.submit();
+            setTimeout(() => {
+                if (mpForm.parentNode) mpForm.parentNode.removeChild(mpForm);
+            }, 1600);
+        } catch (_) {}
+
+        // 3. GET query string (untuk doGet(e))
+        try {
+            const shortParams = new URLSearchParams({
+                sheet: "HasilTryout",
+                nama: enriched.nama,
+                Nama: enriched.Nama,
+                name: enriched.name,
+                Name: enriched.Name,
+                namaPeserta: enriched.namaPeserta,
+                NamaPeserta: enriched.NamaPeserta,
+                nama_peserta: enriched.nama_peserta,
+                peserta: enriched.peserta,
+                namaLengkap: enriched.namaLengkap,
+                nilai: enriched.nilai,
+                Nilai: enriched.Nilai,
+                nilaiAkhir: enriched.nilaiAkhir,
+                skor: enriched.skor,
+                score: enriched.score,
+                benar: enriched.benar,
+                totalSoal: enriched.totalSoal,
+                kategori: enriched.kategori,
+                jenisTes: enriched.jenisTes,
+                modul: enriched.modul,
+                waktu: enriched.waktu,
+                sessionId: enriched.sessionId
+            });
+            const imgPing = new Image();
+            imgPing.src = APP_SCRIPT_URL + "?" + shortParams.toString();
+        } catch (_) {}
+
+        // 4. Fetch POST URL-encoded & text/plain JSON fallback
+        const reqUrlEncoded = fetch(APP_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: params.toString()
+        }).catch(() => null);
+
+        const reqJsonText = fetch(APP_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(enriched)
+        }).catch(() => null);
+
+        return Promise.all([reqUrlEncoded, reqJsonText]).then(() => {
+            rekapSentSuccess = true;
+            removeFromPendingQueue(payload.sessionId);
+            return true;
+        });
+    }
+
+    function flushPendingQueue() {
+        try {
+            const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+            if (!raw) return;
+            const list = JSON.parse(raw);
+            list.forEach(item => sendPayloadToSheet(item));
+        } catch (_) {}
+    }
+
+    function submitToGoogleSheets(isRetry = false) {
+        const payload = buildRekapPayload();
+        saveToPendingQueue(payload);
+
+        const statusEl = document.getElementById("rekapSyncStatus");
+        if (statusEl) {
+            statusEl.textContent = isRetry
+                ? `Mengirim ulang rekap untuk "${payload.nama}" (Nilai: ${payload.nilai})...`
+                : `Mengirim rekap ke Google Sheets untuk "${payload.nama}" (Nilai: ${payload.nilai})...`;
+        }
+
+        sendPayloadToSheet(payload).then(() => {
+            if (statusEl) {
+                statusEl.textContent = `Rekap terkirim ke Google Sheets • Nama: ${payload.nama} | Nilai: ${payload.nilai} | Benar: ${payload.benar}/${payload.totalSoal}`;
+                statusEl.style.background = "#dcfce7";
+                statusEl.style.color = "#166534";
+                statusEl.style.borderColor = "#86efac";
+            }
+        });
+    }
+
+    function retrySyncToSheets() {
+        submitToGoogleSheets(true);
+    }
+
+    function finishSimulation() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (autoNextTimer) clearTimeout(autoNextTimer);
+
+        const { benarCount, totalSoal, nilaiAkhir, kategori } = calculateScore();
+        const displayNama = (pName || document.getElementById("inputNama")?.value || "PESERTA").trim();
+        pName = displayNama;
+
+        document.getElementById("resNamaPeserta").textContent = "NAMA PESERTA: " + displayNama.toUpperCase();
+        document.getElementById("resValWS").textContent = nilaiAkhir;
+        document.getElementById("resKategori").textContent = "KATEGORI: " + kategori.toUpperCase();
+        document.getElementById("resDetailSkor").textContent =
+            "Jawaban Benar: " + benarCount + " / " + totalSoal + " Soal (" + benarCount + " × " + SCORE_PER_QUESTION + " Poin)";
+
+        showSection("result");
+        submitToGoogleSheets(false);
+    }
+
+    window.addEventListener("online", flushPendingQueue);
+    window.addEventListener("beforeunload", () => {
+        if (pName && !rekapSentSuccess) {
+            const payload = buildRekapPayload();
+            saveToPendingQueue(payload);
+            const params = new URLSearchParams(payload);
+            if (navigator.sendBeacon && APP_SCRIPT_URL) {
+                const blob = new Blob([params.toString()], { type: "application/x-www-form-urlencoded;charset=UTF-8" });
+                navigator.sendBeacon(APP_SCRIPT_URL, blob);
+            }
+        }
+    });
+
+    function showReviewSection() {
+        document.getElementById("reviewNamaPeserta").textContent = "PESERTA: " + (pName || "-").toUpperCase();
+        const container = document.getElementById("reviewContainerKecerdasan");
+        container.innerHTML = "";
+
+        rawKecerdasan.forEach((qObj, idx) => {
+            const userAns = simulationResult.kecerdasan.userAns[idx];
+            const isCorrect = (userAns === qObj.ans);
+
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "review-item " + (isCorrect ? "correct" : "incorrect");
+
+            const userLabel = (userAns !== undefined && qObj.opts[userAns]) ? qObj.opts[userAns] : "Tidak Dijawab";
+            const kunciLabel = qObj.opts[qObj.ans];
+            const viewCaption = (qObj.reviewView && qObj.reviewView.label) ? qObj.reviewView.label : "Visualisasi Kunci Geometri 3D";
+
+            itemDiv.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong>Soal ${qObj.no} (Menengah Kompleks • ${isCorrect ? "+" + SCORE_PER_QUESTION : "0"} Poin)</strong>
+                    <span style="font-weight:bold; color:${isCorrect ? "#15803d" : "#b91c1c"};">
+                        ${isCorrect ? "BENAR" : "SALAH"}
+                    </span>
+                </div>
+                <p style="margin:6px 0 10px; font-weight:600; color:#0f172a;">${qObj.q}</p>
+                <div class="review-caption">${viewCaption} (Komponen sorotan berwarna merah)</div>
+                <div id="review-3d-${idx}" class="review-3d-box"></div>
+                <div style="font-size:13.5px; margin-top:8px;">
+                    <div><strong>Jawaban Anda:</strong> ${userLabel}</div>
+                    <div><strong>Kunci Jawaban:</strong> ${kunciLabel}</div>
+                </div>
+                <div class="pembahasan-box">${qObj.exp}</div>
+            `;
+
+            container.appendChild(itemDiv);
+        });
+
+        showSection("review");
+        setTimeout(() => {
+            initReview3DViewers();
+        }, 60);
+    }
+</script>
+</body>
+</html>
