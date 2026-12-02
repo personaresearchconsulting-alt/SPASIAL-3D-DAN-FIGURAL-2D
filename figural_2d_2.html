@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi CAT Seri 3 — Penalaran Figural Ultra-HOTS (30 Soal)</title>
+<style>
+  :root {
+    --primary: #0f172a;
+    --primary-2: #1e3a8a;
+    --accent: #2563eb;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --success: #15803d;
+    --danger: #b91c1c;
+    --warning: #b45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-2) 100%);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+  header .sub { font-size: 12px; color: #dbeafe; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .autonext-toggle {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .autonext-toggle.active { background: #15803d; border-color: #86efac; }
+  .autonext-toggle.off { background: rgba(15,23,42,0.4); border-color: rgba(255,255,255,0.2); color: #cbd5e1; }
+  .timer-box {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-box.low { background: #991b1b; border-color: #fca5a5; }
+  .container { max-width: 1240px; width: 100%; margin: 20px auto; padding: 0 16px; flex: 1; }
+  .start-card {
+    max-width: 680px;
+    margin: 36px auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 32px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.06);
+  }
+  .start-card h2 { color: var(--primary); font-size: 22px; margin-bottom: 10px; }
+  .start-card p { color: var(--muted); font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .info-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+  .info-item .val { font-size: 20px; font-weight: 700; color: var(--primary-2); }
+  .info-item .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 10px 18px; border-radius: 6px; border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s;
+  }
+  .btn-primary { background: var(--primary-2); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #991b1b; }
+  .btn-block { width: 100%; }
+
+  .exam-layout { display: grid; grid-template-columns: 1fr 290px; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .exam-layout { grid-template-columns: 1fr; } }
+  .question-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .q-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .q-num { font-size: 16px; font-weight: 700; color: var(--primary); }
+  .q-cat { font-size: 12px; background: #dbeafe; color: #1e3a8a; padding: 4px 10px; border-radius: 20px; font-weight: 700; }
+  .q-prompt { font-size: 15px; line-height: 1.55; margin-bottom: 18px; color: var(--text); }
+  .stimulus-box {
+    background: #f8fafc; border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px; margin-bottom: 20px;
+    display: flex; justify-content: center; align-items: center; overflow-x: auto;
+  }
+  .options-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .options-grid { grid-template-columns: repeat(2, 1fr); } }
+  .option-item {
+    border: 2px solid var(--border); border-radius: 8px; padding: 10px;
+    cursor: pointer; background: #fff; display: flex; flex-direction: column;
+    align-items: center; transition: all 0.15s;
+  }
+  .option-item:hover { border-color: var(--accent); background: #f8fafc; }
+  .option-item.selected { border-color: var(--primary-2); background: #eff6ff; }
+  .option-item.correct-ans { border-color: var(--success); background: #f0fdf4; }
+  .option-item.wrong-ans { border-color: var(--danger); background: #fef2f2; }
+  .opt-label {
+    align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--primary);
+    background: #e2e8f0; width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
+  }
+  .option-item.selected .opt-label { background: var(--primary-2); color: #fff; }
+  .q-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
+  }
+  .nav-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .nav-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--primary); }
+  .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+  .nav-btn {
+    height: 36px; border: 1px solid var(--border); border-radius: 6px;
+    background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .nav-btn.active { border: 2px solid var(--primary-2); }
+  .nav-btn.answered { background: var(--primary-2); color: #fff; border-color: var(--primary-2); }
+  .nav-btn.flagged { background: #fef3c7; border-color: #d97706; color: #92400e; }
+  .nav-btn.answered.flagged { background: #d97706; color: #fff; }
+  .nav-btn.rev-correct { background: var(--success); color: #fff; border-color: var(--success); }
+  .nav-btn.rev-wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .legend { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .result-banner {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 24px; margin-bottom: 20px; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 16px;
+  }
+  .score-highlight { display: flex; gap: 24px; align-items: center; }
+  .score-box { background: var(--primary-2); color: #fff; padding: 14px 24px; border-radius: 8px; text-align: center; }
+  .score-box .big { font-size: 32px; font-weight: 800; }
+  .score-box .lbl { font-size: 12px; opacity: 0.9; }
+  .explain-box {
+    margin-top: 16px; padding: 14px 16px; background: #f8fafc;
+    border-left: 4px solid var(--primary-2); border-radius: 4px; font-size: 14px; line-height: 1.55;
+  }
+  .hidden { display: none !important; }
+  svg { display: block; max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SIMULASI CAT SERI 3 — PENALARAN FIGURAL ULTRA-HOTS</h1>
+    <div class="sub" id="header-user">30 Soal Baru • Pola Ganda, Penampang 3D &amp; Matriks Logika</div>
+  </div>
+  <div class="header-right">
+    <button class="autonext-toggle active hidden" id="btn-autonext" onclick="toggleAutoNext()">AutoNext: ON</button>
+    <div class="timer-box hidden" id="timer-display">32:00</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="start-card" id="start-screen">
+    <h2>Petunjuk Pengerjaan Seri 3 (30 Soal Ultra-HOTS)</h2>
+    <p>Seri 3 memuat 30 soal baru yang tidak pernah muncul sebelumnya: memadukan gerak jarum kompas ganda dengan sudut berbeda, proyeksi penampang irisan bangun ruang, jaring-jaring berarah, serta matriks logika multi-aturan dengan distribusi kunci acak merata.</p>
+    <div class="info-grid">
+      <div class="info-item"><div class="val">30</div><div class="lbl">Soal Baru</div></div>
+      <div class="info-item"><div class="val">32 Menit</div><div class="lbl">Batas Waktu</div></div>
+      <div class="info-item"><div class="val">100</div><div class="lbl">Skor Maksimal</div></div>
+    </div>
+    <div class="form-group">
+      <label for="participant-name">Nama Lengkap Peserta</label>
+      <input type="text" id="participant-name" placeholder="Masukkan nama peserta...">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="startExam()">Mulai Seri 3 (30 Soal)</button>
+  </div>
+
+  <div class="result-banner hidden" id="result-banner">
+    <div>
+      <h2 style="color:var(--primary); font-size:20px; margin-bottom:4px;">Hasil Evaluasi Seri 3 Figural</h2>
+      <div style="font-size:14px; color:var(--muted);" id="result-meta">Peserta: - | Waktu Selesai: -</div>
+    </div>
+    <div class="score-highlight">
+      <div class="score-box">
+        <div class="big" id="final-score">0</div>
+        <div class="lbl">SKOR AKHIR (0–100)</div>
+      </div>
+      <div style="font-size:14px; line-height:1.7;">
+        <div><strong>Benar:</strong> <span id="stat-correct" style="color:var(--success); font-weight:700;">0</span> / 30</div>
+        <div><strong>Salah:</strong> <span id="stat-wrong" style="color:var(--danger); font-weight:700;">0</span></div>
+        <div><strong>Kosong:</strong> <span id="stat-empty" style="color:var(--muted); font-weight:700;">0</span></div>
+      </div>
+      <button class="btn btn-outline" onclick="location.reload()">Ulangi Seri 3</button>
+    </div>
+  </div>
+
+  <div class="exam-layout hidden" id="exam-screen">
+    <div class="question-card">
+      <div class="q-header">
+        <div class="q-num" id="q-title">Soal Nomor 1</div>
+        <div class="q-cat" id="q-category">Kompas Ganda</div>
+      </div>
+      <div class="q-prompt" id="q-prompt"></div>
+      <div class="stimulus-box" id="q-stimulus"></div>
+      <div class="options-grid" id="q-options"></div>
+      <div class="explain-box hidden" id="q-explanation"></div>
+      <div class="q-footer">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" id="btn-prev" onclick="prevQuestion()">&laquo; Sebelumnya</button>
+          <button class="btn btn-outline" id="btn-flag" onclick="toggleFlag()">Ragu-Ragu</button>
+          <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Selanjutnya &raquo;</button>
+        </div>
+        <button class="btn btn-danger" id="btn-finish" onclick="confirmFinish()">Selesai &amp; Kumpulkan</button>
+      </div>
+    </div>
+
+    <div class="nav-card">
+      <div class="nav-title">Navigasi Nomor Soal (1–30)</div>
+      <div class="nav-grid" id="nav-grid"></div>
+      <div class="legend" id="nav-legend">
+        <span><i class="dot" style="background:var(--primary-2);"></i> Dijawab</span>
+        <span><i class="dot" style="background:#d97706;"></i> Ragu-ragu</span>
+        <span><i class="dot" style="background:#fff; border:1px solid var(--border);"></i> Belum</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted);" id="answered-count">Terjawab: 0 dari 30 soal</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+
+function boxWrap(inner) {
+  return `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="${NS}">
+    <rect x="2" y="2" width="96" height="96" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+    ${inner}
+  </svg>`;
+}
+
+function seriesStrip(frames) {
+  const total = frames.length + 1;
+  const w = total * 112 - 12;
+  let out = `<svg width="${w}" height="104" viewBox="0 0 ${w} 104" xmlns="${NS}">`;
+  frames.forEach((f, idx) => {
+    const x = idx * 112;
+    out += `<g transform="translate(${x}, 2)">
+      <rect x="2" y="2" width="96" height="96" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+      ${f}
+    </g>`;
+    out += `<path d="M ${x + 101} 50 L ${x + 109} 50 M ${x + 106} 47 L ${x + 110} 50 L ${x + 106} 53" stroke="#64748b" stroke-width="1.8" fill="none"/>`;
+  });
+  const x = frames.length * 112;
+  out += `<g transform="translate(${x}, 2)">
+    <rect x="2" y="2" width="96" height="96" rx="4" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="5,4"/>
+    <text x="50" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#1e3a8a">?</text>
+  </g></svg>`;
+  return out;
+}
+
+function analogyStrip(a, b, c) {
+  const w = 470;
+  return `<svg width="${w}" height="104" viewBox="0 0 ${w} 104" xmlns="${NS}">
+    <g transform="translate(0,2)"><rect x="2" y="2" width="96" height="96" rx="4" fill="#fff" stroke="#1e293b" stroke-width="2"/>${a}</g>
+    <text x="112" y="57" text-anchor="middle" font-size="24" font-weight="700" fill="#1e293b">:</text>
+    <g transform="translate(124,2)"><rect x="2" y="2" width="96" height="96" rx="4" fill="#fff" stroke="#1e293b" stroke-width="2"/>${b}</g>
+    <text x="236" y="57" text-anchor="middle" font-size="22" font-weight="700" fill="#1e3a8a">::</text>
+    <g transform="translate(248,2)"><rect x="2" y="2" width="96" height="96" rx="4" fill="#fff" stroke="#1e293b" stroke-width="2"/>${c}</g>
+    <text x="360" y="57" text-anchor="middle" font-size="24" font-weight="700" fill="#1e293b">:</text>
+    <g transform="translate(372,2)">
+      <rect x="2" y="2" width="96" height="96" rx="4" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="5,4"/>
+      <text x="50" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#1e3a8a">?</text>
+    </g>
+  </svg>`;
+}
+
+function matrix3x3(cells) {
+  const w = 316, h = 316;
+  let out = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="${NS}">
+    <rect x="4" y="4" width="308" height="308" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>`;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const idx = r * 3 + c;
+      const x = 8 + c * 100;
+      const y = 8 + r * 100;
+      out += `<g transform="translate(${x}, ${y})">`;
+      if (idx < 8) {
+        out += `<rect x="2" y="2" width="96" height="96" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>${cells[idx]}`;
+      } else {
+        out += `<rect x="2" y="2" width="96" height="96" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="5,4"/>
+          <text x="50" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#1e3a8a">?</text>`;
+      }
+      out += `</g>`;
+    }
+  }
+  return out + `</svg>`;
+}
+
+function poly(cx, cy, r, sides, rotDeg = -90) {
+  const pts = [];
+  for (let i = 0; i < sides; i++) {
+    const rad = ((rotDeg + (360 / sides) * i) * Math.PI) / 180;
+    pts.push(`${(cx + r * Math.cos(rad)).toFixed(1)},${(cy + r * Math.sin(rad)).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
+function dualCompass(cwDeg, ccwDeg) {
+  // Jarum biru (panjang): rotasi searah jarum jam dari atas (0 deg)
+  // Jarum merah (pendek): rotasi berlawanan jarum jam dari atas (0 deg)
+  return `
+    <circle cx="50" cy="50" r="32" fill="none" stroke="#334155" stroke-width="1.8"/>
+    <circle cx="50" cy="50" r="3" fill="#0f172a"/>
+    <g transform="rotate(${cwDeg} 50 50)">
+      <line x1="50" y1="50" x2="50" y2="21" stroke="#1e3a8a" stroke-width="2.8" stroke-linecap="round"/>
+      <polygon points="50,18 46,25 54,25" fill="#1e3a8a"/>
+    </g>
+    <g transform="rotate(${-ccwDeg} 50 50)">
+      <line x1="50" y1="50" x2="50" y2="29" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="50" cy="28" r="3.8" fill="#dc2626"/>
+    </g>
+  `;
+}
+
+function dice3D(topVal, leftVal, rightVal) {
+  // Menggambar dadu isometrik dengan titik pip standar
+  const pip = (x, y, fill = '#0f172a') => `<circle cx="${x}" cy="${y}" r="3.2" fill="${fill}"/>`;
+  const renderFace = (v, mode) => {
+    // mode: 'top', 'left', 'right'
+    const mapTop = {
+      1: [[50,28]],
+      2: [[41,25],[59,31]],
+      3: [[41,25],[50,28],[59,31]],
+      4: [[42,24],[58,24],[42,32],[58,32]],
+      5: [[42,24],[58,24],[50,28],[42,32],[58,32]],
+      6: [[40,25],[50,25],[60,25],[40,31],[50,31],[60,31]]
+    };
+    const mapLeft = {
+      1: [[34,55]],
+      2: [[26,44],[42,66]],
+      3: [[26,44],[34,55],[42,66]],
+      4: [[26,44],[40,51],[28,59],[42,66]],
+      5: [[26,44],[40,51],[34,55],[28,59],[42,66]],
+      6: [[26,44],[33,48],[40,51],[28,59],[35,63],[42,66]]
+    };
+    const mapRight = {
+      1: [[66,55]],
+      2: [[58,66],[74,44]],
+      3: [[58,66],[66,55],[74,44]],
+      4: [[58,66],[60,51],[72,59],[74,44]],
+      5: [[58,66],[60,51],[66,55],[72,59],[74,44]],
+      6: [[58,66],[65,63],[72,59],[60,51],[67,48],[74,44]]
+    };
+    const pts = mode === 'top' ? mapTop[v] : (mode === 'left' ? mapLeft[v] : mapRight[v]);
+    return pts.map(([x, y]) => pip(x, y, mode === 'right' ? '#1e3a8a' : '#0f172a')).join('');
+  };
+  return `
+    <polygon points="50,12 82,28 50,44 18,28" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+    <polygon points="18,28 50,44 50,82 18,66" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+    <polygon points="82,28 50,44 50,82 82,66" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+    ${renderFace(topVal, 'top')}${renderFace(leftVal, 'left')}${renderFace(rightVal, 'right')}
+  `;
+}
+
+// Kunci jawaban sengaja diacak merata (6 per huruf: A=0, B=1, C=2, D=3, E=4)
+const questions = [
+  // 1 (ans: 2 = C)
+  {
+    cat: "Kompas Ganda",
+    prompt: "Jarum biru berputar searah jarum jam sebesar 45° tiap langkah; jarum merah berputar berlawanan arah jarum jam sebesar 90° tiap langkah. Tentukan gambar ke-5.",
+    stimulus: seriesStrip([
+      dualCompass(0, 0),
+      dualCompass(45, 90),
+      dualCompass(90, 180),
+      dualCompass(135, 270)
+    ]),
+    options: [
+      boxWrap(dualCompass(180, 90)),
+      boxWrap(dualCompass(225, 0)),
+      boxWrap(dualCompass(180, 0)),
+      boxWrap(dualCompass(135, 0)),
+      boxWrap(dualCompass(180, 270))
+    ],
+    ans: 2,
+    exp: "Langkah ke-5: jarum biru = 4 × 45° = 180° (bawah); jarum merah = 4 × 90° = 360° ≡ 0° (atas)."
+  },
+  // 2 (ans: 4 = E)
+  {
+    cat: "Dadu & Sisi Berhadapan",
+    prompt: "Pada dadu standar, jumlah mata sisi yang berseberangan selalu 7 (1 berhadapan 6, 2 dengan 5, 3 dengan 4). Manakah dadu yang memiliki pasangan sisi tidak sah?",
+    stimulus: `<div style="font-size:13px; color:#475569;">Periksa apakah dua sisi yang saling berhadapan pada dadu standar justru tampil bersama pada satu sudut pandang.</div>`,
+    options: [
+      boxWrap(dice3D(1, 2, 3)),
+      boxWrap(dice3D(4, 5, 1)),
+      boxWrap(dice3D(6, 3, 2)),
+      boxWrap(dice3D(5, 1, 4)),
+      boxWrap(dice3D(2, 5, 3))
+    ],
+    ans: 4,
+    exp: "Pada dadu standar, mata 2 dan 5 saling berhadapan sehingga tidak mungkin terlihat bersama dalam satu sudut pandang seperti pada opsi E."
+  },
+  // 3 (ans: 1 = B)
+  {
+    cat: "Matriks Selisih Pola",
+    prompt: "Pada setiap baris, sel ketiga diperoleh dengan menggabungkan garis pada sel pertama dan kedua, lalu menghapus garis yang muncul pada KEDUANYA (XOR).",
+    stimulus: matrix3x3([
+      `<line x1="25" y1="25" x2="75" y2="25" stroke="#0f172a" stroke-width="3"/><line x1="50" y1="25" x2="50" y2="75" stroke="#0f172a" stroke-width="3"/>`,
+      `<line x1="50" y1="25" x2="50" y2="75" stroke="#0f172a" stroke-width="3"/><line x1="25" y1="75" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/>`,
+      `<line x1="25" y1="25" x2="75" y2="25" stroke="#0f172a" stroke-width="3"/><line x1="25" y1="75" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/>`,
+
+      `<line x1="25" y1="50" x2="75" y2="50" stroke="#0f172a" stroke-width="3"/><line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/>`,
+      `<line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/><line x1="75" y1="25" x2="25" y2="75" stroke="#0f172a" stroke-width="3"/>`,
+      `<line x1="25" y1="50" x2="75" y2="50" stroke="#0f172a" stroke-width="3"/><line x1="75" y1="25" x2="25" y2="75" stroke="#0f172a" stroke-width="3"/>`,
+
+      `<line x1="50" y1="20" x2="50" y2="80" stroke="#0f172a" stroke-width="3"/><line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="3"/>`,
+      `<line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="3"/><line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/>`
+    ]),
+    options: [
+      boxWrap(`<line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="3"/>`),
+      boxWrap(`<line x1="50" y1="20" x2="50" y2="80" stroke="#0f172a" stroke-width="3"/><line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/>`),
+      boxWrap(`<line x1="50" y1="20" x2="50" y2="80" stroke="#0f172a" stroke-width="3"/>`),
+      boxWrap(`<line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/>`),
+      boxWrap(`<line x1="50" y1="20" x2="50" y2="80" stroke="#0f172a" stroke-width="3"/><line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="3"/><line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="3"/>`)
+    ],
+    ans: 1,
+    exp: "Garis horizontal tengah ada di sel 1 dan 2 baris 3 sehingga terhapus; tersisa garis vertikal tengah dan diagonal turun."
+  },
+  // 4 (ans: 3 = D)
+  {
+    cat: "Analogi Bertingkat",
+    prompt: "Gambar pertama diubah menjadi gambar kedua dengan membalik orientasi panah dan mengganti bangun luar. Terapkan aturan yang sama pada gambar ketiga.",
+    stimulus: analogyStrip(
+      `<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 35 55 L 65 55 M 59 49 L 66 55 L 59 61" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 65 55 L 35 55 M 41 49 L 34 55 L 41 61" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 50 32 L 50 68 M 44 62 L 50 69 L 56 62" stroke="#0f172a" stroke-width="2.2" fill="none"/>`
+    ),
+    options: [
+      boxWrap(`<polygon points="${poly(50,50,30,6,0)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 50 32 L 50 68 M 44 62 L 50 69 L 56 62" stroke="#0f172a" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 50 68 L 50 32 M 44 38 L 50 31 L 56 38" stroke="#0f172a" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<polygon points="${poly(50,50,30,6,0)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 32 50 L 68 50 M 62 44 L 69 50 L 62 56" stroke="#0f172a" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<polygon points="${poly(50,50,30,6,0)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 50 68 L 50 32 M 44 38 L 50 31 L 56 38" stroke="#0f172a" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="2.2"/><path d="M 50 68 L 50 32 M 44 38 L 50 31 L 56 38" stroke="#0f172a" stroke-width="2.2" fill="none"/>`)
+    ],
+    ans: 3,
+    exp: "Bangun luar bertambah sisi (persegi 4 sisi → segienam 6 sisi) dan panah berbalik arah (bawah → atas)."
+  },
+  // 5 (ans: 0 = A)
+  {
+    cat: "Klasifikasi Kompleks",
+    prompt: "Empat dari lima gambar memiliki jumlah titik hitam yang sama dengan jumlah sudut bangunnya. Temukan satu gambar yang berbeda.",
+    stimulus: `<div style="font-size:13px; color:#475569;">Bandingkan banyaknya titik hitam di dalam bangun dengan jumlah sisi/sudut bangun tersebut.</div>`,
+    options: [
+      boxWrap(`<polygon points="${poly(50,50,28,4,45)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="42" cy="42" r="3.5" fill="#0f172a"/><circle cx="58" cy="42" r="3.5" fill="#0f172a"/><circle cx="50" cy="58" r="3.5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,52,28,3)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="42" r="3.5" fill="#0f172a"/><circle cx="42" cy="58" r="3.5" fill="#0f172a"/><circle cx="58" cy="58" r="3.5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,50,28,4,45)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="40" cy="40" r="3.5" fill="#0f172a"/><circle cx="60" cy="40" r="3.5" fill="#0f172a"/><circle cx="40" cy="60" r="3.5" fill="#0f172a"/><circle cx="60" cy="60" r="3.5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,52,28,5)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="36" r="3.5" fill="#0f172a"/><circle cx="38" cy="48" r="3.5" fill="#0f172a"/><circle cx="62" cy="48" r="3.5" fill="#0f172a"/><circle cx="43" cy="63" r="3.5" fill="#0f172a"/><circle cx="57" cy="63" r="3.5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,50,28,6,0)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="34" r="3.5" fill="#0f172a"/><circle cx="64" cy="42" r="3.5" fill="#0f172a"/><circle cx="64" cy="58" r="3.5" fill="#0f172a"/><circle cx="50" cy="66" r="3.5" fill="#0f172a"/><circle cx="36" cy="58" r="3.5" fill="#0f172a"/><circle cx="36" cy="42" r="3.5" fill="#0f172a"/>`)
+    ],
+    ans: 0,
+    exp: "Opsi A adalah bangun segiempat (4 sudut) tetapi hanya memuat 3 titik hitam; pada opsi B, C, D, dan E jumlah titik selalu sama dengan jumlah sudut bangun."
+  },
+  // 6 (ans: 2 = C)
+  {
+    cat: "Deret Gabungan",
+    prompt: "Perhatikan perubahan ukuran lingkaran luar, warna lingkaran dalam, dan posisi garis kecil pada deret berikut.",
+    stimulus: seriesStrip([
+      `<circle cx="50" cy="50" r="20" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#0f172a"/><line x1="50" y1="22" x2="50" y2="30" stroke="#0f172a" stroke-width="2.5"/>`,
+      `<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="70" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2.5"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#0f172a"/><line x1="50" y1="70" x2="50" y2="78" stroke="#0f172a" stroke-width="2.5"/>`,
+      `<circle cx="50" cy="50" r="32" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="22" y1="50" x2="30" y2="50" stroke="#0f172a" stroke-width="2.5"/>`
+    ]),
+    options: [
+      boxWrap(`<circle cx="50" cy="50" r="34" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="16" x2="50" y2="24" stroke="#0f172a" stroke-width="2.5"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="20" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#0f172a"/><line x1="50" y1="16" x2="50" y2="24" stroke="#0f172a" stroke-width="2.5"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="34" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#0f172a"/><line x1="50" y1="16" x2="50" y2="24" stroke="#0f172a" stroke-width="2.5"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="34" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#0f172a"/><line x1="76" y1="50" x2="84" y2="50" stroke="#0f172a" stroke-width="2.5"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="32" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#0f172a"/><line x1="50" y1="16" x2="50" y2="24" stroke="#0f172a" stroke-width="2.5"/>`)
+    ],
+    ans: 2,
+    exp: "Radius lingkaran luar membesar (+4 satuan per langkah: 20 → 24 → 28 → 32 → 34/maks), inti berganti hitam-putih-hitam, dan tanda garis kembali ke atas (atas → kanan → bawah → kiri → atas)."
+  },
+  // 7 (ans: 4 = E)
+  {
+    cat: "Matriks Multi-Atribut",
+    prompt: "Pada matriks 3×3 berikut, tentukan sel kanan bawah berdasarkan pola bentuk dan arah panah di tengahnya.",
+    stimulus: matrix3x3([
+      `<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 50 64 L 50 36 M 44 42 L 50 35 L 56 42" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+      `<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 36 50 L 64 50 M 58 44 L 65 50 L 58 56" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+      `<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 50 36 L 50 64 M 44 58 L 50 65 L 56 58" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 36 50 L 64 50 M 58 44 L 65 50 L 58 56" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 50 36 L 50 64 M 44 58 L 50 65 L 56 58" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 64 50 L 36 50 M 42 44 L 35 50 L 42 56" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+
+      `<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 50 38 L 50 64 M 44 58 L 50 65 L 56 58" stroke="#0f172a" stroke-width="2.2" fill="none"/>`,
+      `<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 64 54 L 36 54 M 42 48 L 35 54 L 42 60" stroke="#0f172a" stroke-width="2.2" fill="none"/>`
+    ]),
+    options: [
+      boxWrap(`<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 36 54 L 64 54 M 58 48 L 65 54 L 58 60" stroke="#0f172a" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 64 54 L 36 54 M 42 48 L 35 54 L 42 60" stroke="#0f172a" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<polygon points="50,22 76,72 24,72" fill="#0f172a"/><path d="M 50 66 L 50 38 M 44 44 L 50 37 L 56 44" stroke="#ffffff" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 50 66 L 50 36 M 44 42 L 50 35 L 56 42" stroke="#0f172a" stroke-width="2.2" fill="none"/>`),
+      boxWrap(`<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 50 66 L 50 38 M 44 44 L 50 37 L 56 44" stroke="#0f172a" stroke-width="2.2" fill="none"/>`)
+    ],
+    ans: 4,
+    exp: "Pada tiap baris, panah berputar 90° searah jarum jam dari sel ke sel (baris 3: bawah → kiri → atas)."
+  },
+  // 8 (ans: 0 = A)
+  {
+    cat: "Analogi HOTS",
+    prompt: "Tentukan pasangan gambar yang tepat untuk melengkapi analogi berikut.",
+    stimulus: analogyStrip(
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="36" r="5" fill="#0f172a"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="64" r="5" fill="#0f172a"/>`,
+      `<polygon points="50,20 78,76 22,76" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="36" y1="48" x2="64" y2="48" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="36" r="5" fill="#0f172a"/>`
+    ),
+    options: [
+      boxWrap(`<polygon points="50,20 78,76 22,76" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="32" y1="56" x2="68" y2="56" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="66" r="5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="50,80 78,24 22,24" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="32" y1="56" x2="68" y2="56" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="66" r="5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="50,20 78,76 22,76" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="36" y1="48" x2="64" y2="48" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="66" r="5" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="64" r="5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="50,20 78,76 22,76" fill="#0f172a"/><line x1="32" y1="56" x2="68" y2="56" stroke="#ffffff" stroke-width="2"/><circle cx="50" cy="66" r="5" fill="#ffffff"/>`)
+    ],
+    ans: 0,
+    exp: "Terjadi pencerminan vertikal pada isi di dalam bangun: titik hitam berpindah dari bagian atas ke bagian bawah garis pemisah."
+  },
+  // 9 (ans: 1 = B)
+  {
+    cat: "Kompas Ganda",
+    prompt: "Jarum biru berputar 120° searah jarum jam tiap langkah; jarum merah berputar 60° berlawanan arah jarum jam tiap langkah. Tentukan gambar ke-4.",
+    stimulus: seriesStrip([
+      dualCompass(0, 0),
+      dualCompass(120, 60),
+      dualCompass(240, 120)
+    ]),
+    options: [
+      boxWrap(dualCompass(0, 120)),
+      boxWrap(dualCompass(0, 180)),
+      boxWrap(dualCompass(120, 180)),
+      boxWrap(dualCompass(240, 180)),
+      boxWrap(dualCompass(0, 240))
+    ],
+    ans: 1,
+    exp: "Langkah ke-4: jarum biru = 3 × 120° = 360° ≡ 0° (atas); jarum merah = 3 × 60° = 180° (bawah berlawanan arah jarum jam)."
+  },
+  // 10 (ans: 3 = D)
+  {
+    cat: "Matriks HOTS",
+    prompt: "Lengkapi sel kanan bawah pada matriks dengan memperhatikan perubahan jumlah arsiran diagonal pada setiap baris.",
+    stimulus: matrix3x3([
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="36" y1="26" x2="26" y2="36" stroke="#0f172a" stroke-width="2"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="36" y1="26" x2="26" y2="36" stroke="#0f172a" stroke-width="2"/><line x1="48" y1="26" x2="26" y2="48" stroke="#0f172a" stroke-width="2"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="36" y1="26" x2="26" y2="36" stroke="#0f172a" stroke-width="2"/><line x1="48" y1="26" x2="26" y2="48" stroke="#0f172a" stroke-width="2"/><line x1="60" y1="26" x2="26" y2="60" stroke="#0f172a" stroke-width="2"/>`,
+
+      `<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="38" cy="50" r="5" fill="#0f172a"/>`,
+      `<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="38" cy="50" r="5" fill="#0f172a"/><circle cx="50" cy="50" r="5" fill="#0f172a"/>`,
+      `<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="38" cy="50" r="5" fill="#0f172a"/><circle cx="50" cy="50" r="5" fill="#0f172a"/><circle cx="62" cy="50" r="5" fill="#0f172a"/>`,
+
+      `<polygon points="50,24 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="60" r="4" fill="#0f172a"/>`,
+      `<polygon points="50,24 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="42" cy="60" r="4" fill="#0f172a"/><circle cx="58" cy="60" r="4" fill="#0f172a"/>`
+    ]),
+    options: [
+      boxWrap(`<polygon points="50,24 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="46" r="4" fill="#0f172a"/><circle cx="42" cy="60" r="4" fill="#0f172a"/><circle cx="58" cy="60" r="4" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="50,24 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="42" cy="60" r="4" fill="#0f172a"/><circle cx="58" cy="60" r="4" fill="#0f172a"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="24" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="38" cy="50" r="5" fill="#0f172a"/><circle cx="50" cy="50" r="5" fill="#0f172a"/><circle cx="62" cy="50" r="5" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="50,24 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="44" r="4" fill="#0f172a"/><circle cx="38" cy="62" r="4" fill="#0f172a"/><circle cx="62" cy="62" r="4" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="50,24 76,72 24,72" fill="#0f172a"/><circle cx="50" cy="44" r="4" fill="#ffffff"/><circle cx="38" cy="62" r="4" fill="#ffffff"/><circle cx="62" cy="62" r="4" fill="#ffffff"/>`)
+    ],
+    ans: 3,
+    exp: "Jumlah elemen di dalam bangun bertambah 1 per kolom (1 → 2 → 3 titik di dalam segitiga pada baris 3)."
+  },
+  // 11 (ans: 2 = C)
+  {
+    cat: "Klasifikasi Kompleks",
+    prompt: "Empat dari lima gambar memiliki simetri lipat vertikal maupun horizontal. Temukan satu gambar yang ASIMETRIS.",
+    stimulus: `<div style="font-size:13px; color:#475569;">Periksa keseimbangan bentuk kiri-kanan dan atas-bawah pada setiap gambar.</div>`,
+    options: [
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="50" r="12" fill="none" stroke="#0f172a" stroke-width="2.2"/>`),
+      boxWrap(`<polygon points="50,18 80,50 50,82 20,50" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="38" cy="44" r="5" fill="#0f172a"/><circle cx="62" cy="56" r="5" fill="#0f172a"/>`),
+      boxWrap(`<rect x="26" y="30" width="48" height="40" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="30" x2="50" y2="70" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="${poly(50,50,30,6,0)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="50" r="6" fill="#0f172a"/>`)
+    ],
+    ans: 2,
+    exp: "Pada opsi C, dua titik berada di posisi berlawanan asimetris (kiri atas dan kanan bawah) di dalam lingkaran sehingga tidak memiliki simetri lipat lurus."
+  },
+  // 12 (ans: 0 = A)
+  {
+    cat: "Deret Gabungan",
+    prompt: "Amati pertambahan jumlah garis potong dan perputaran sudutnya pada deret berikut.",
+    stimulus: seriesStrip([
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="30" y1="30" x2="70" y2="70" stroke="#0f172a" stroke-width="2"/><line x1="70" y1="30" x2="30" y2="70" stroke="#0f172a" stroke-width="2"/>`
+    ]),
+    options: [
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2"/><line x1="30" y1="30" x2="70" y2="70" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2"/><line x1="30" y1="30" x2="70" y2="70" stroke="#0f172a" stroke-width="2"/><line x1="70" y1="30" x2="30" y2="70" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="30" y1="30" x2="70" y2="70" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/><line x1="70" y1="30" x2="30" y2="70" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="#0f172a"/>`)
+    ],
+    ans: 0,
+    exp: "Langkah 1: 1 garis (0°); Langkah 2: 1 garis (90°); Langkah 3: 2 garis (0°, 90°); Langkah 4: 2 garis (45°, 135°); Langkah 5: 3 garis (0°, 90°, 45°)."
+  },
+  // 13 (ans: 1 = B)
+  {
+    cat: "Analogi Bertingkat",
+    prompt: "Tentukan gambar keempat yang berhubungan dengan gambar ketiga sebagaimana gambar kedua berhubungan dengan gambar pertama.",
+    stimulus: analogyStrip(
+      `<polygon points="24,74 50,24 76,74" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="56" r="7" fill="#0f172a"/>`,
+      `<polygon points="24,26 50,76 76,26" fill="#0f172a"/><circle cx="50" cy="44" r="7" fill="#ffffff"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="42" y="34" width="16" height="16" fill="#0f172a"/>`
+    ),
+    options: [
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="42" y="50" width="16" height="16" fill="#0f172a"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="#0f172a"/><rect x="42" y="50" width="16" height="16" fill="#ffffff"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="#0f172a"/><rect x="42" y="34" width="16" height="16" fill="#ffffff"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="#0f172a"/><circle cx="50" cy="58" r="7" fill="#ffffff"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="42" y="50" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="2"/>`)
+    ],
+    ans: 1,
+    exp: "Terjadi inversi warna (bingkai putih menjadi hitam, isi dalam menjadi putih) serta pencerminan vertikal (persegi kecil berpindah dari atas ke bawah)."
+  },
+  // 14 (ans: 2 = C)
+  {
+    cat: "Matriks HOTS",
+    prompt: "Pada matriks 3×3 berikut, tentukan sel terakhir dengan memperhatikan hubungan rotasi dan pertambahan titik sudut.",
+    stimulus: matrix3x3([
+      `<polygon points="${poly(50,52,26,3)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="${poly(50,52,26,3,180)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="${poly(50,52,26,3)}" fill="#0f172a"/>`,
+
+      `<polygon points="${poly(50,50,26,4,0)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="${poly(50,50,26,4,45)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="${poly(50,50,26,4,0)}" fill="#0f172a"/>`,
+
+      `<polygon points="${poly(50,52,26,5)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="${poly(50,52,26,5,54)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`
+    ]),
+    options: [
+      boxWrap(`<polygon points="${poly(50,52,26,5,54)}" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,50,26,6,0)}" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,52,26,5)}" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,52,26,5,108)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`),
+      boxWrap(`<polygon points="${poly(50,52,26,3)}" fill="#0f172a"/>`)
+    ],
+    ans: 2,
+    exp: "Kolom ketiga menampilkan bangun awal pada baris tersebut (segilima tegak) dalam bentuk hitam pekat."
+  },
+  // 15 (ans: 4 = E)
+  {
+    cat: "Klasifikasi Kompleks",
+    prompt: "Empat dari lima gambar memuat bentuk bintang/sudut yang mengarah keluar. Temukan satu gambar yang berbeda.",
+    stimulus: `<div style="font-size:13px; color:#475569;">Perhatikan jenis garis dan bentuk geometri pada tiap kotak.</div>`,
+    options: [
+      boxWrap(`<polygon points="50,18 59,41 82,50 59,59 50,82 41,59 18,50 41,41" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="50,20 76,68 24,68" fill="none" stroke="#0f172a" stroke-width="2"/><polygon points="50,78 76,30 24,30" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="${poly(50,50,30,8,22.5)}" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="${poly(50,50,30,6,0)}" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><path d="M 32 32 L 68 68" stroke="#0f172a" stroke-width="2"/>`)
+    ],
+    ans: 4,
+    exp: "Opsi E adalah satu-satunya gambar yang memuat kurva lingkaran penuh dan garis lurus tanpa poligon bersudut."
+  },
+  // 16 (ans: 0 = A)
+  {
+    cat: "Deret Gabungan",
+    prompt: "Tentukan pola gambar ke-5 berdasarkan pergerakan titik di dalam kisi 2×2 dan perubahan bentuk titik.",
+    stimulus: seriesStrip([
+      `<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><circle cx="37" cy="37" r="6" fill="#0f172a"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><rect x="57" y="31" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><polygon points="63,57 70,69 56,69" fill="#0f172a"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><circle cx="37" cy="63" r="6" fill="none" stroke="#0f172a" stroke-width="2.2"/>`
+    ]),
+    options: [
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><circle cx="37" cy="37" r="6" fill="#0f172a"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><rect x="31" y="31" width="12" height="12" fill="#0f172a"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><circle cx="63" cy="37" r="6" fill="#0f172a"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><circle cx="37" cy="63" r="6" fill="#0f172a"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94a3b8" stroke-width="1.5"/><line x1="50" y1="24" x2="50" y2="76" stroke="#94a3b8" stroke-width="1.5"/><line x1="24" y1="50" x2="76" y2="50" stroke="#94a3b8" stroke-width="1.5"/><rect x="57" y="57" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="2.2"/>`)
+    ],
+    ans: 0,
+    exp: "Simbol bergerak searah jarum jam antar 4 petak kisi dan pada langkah ke-5 kembali ke petak kiri atas sebagai lingkaran hitam pekat."
+  },
+  // 17 (ans: 2 = C)
+  {
+    cat: "Matriks HOTS",
+    prompt: "Pada setiap baris, sel ketiga menggabungkan posisi titik dari sel pertama dan kedua.",
+    stimulus: matrix3x3([
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="4" fill="#0f172a"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="64" cy="36" r="4" fill="#0f172a"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="4" fill="#0f172a"/><circle cx="64" cy="36" r="4" fill="#0f172a"/>`,
+
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="64" r="4" fill="#0f172a"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="64" cy="64" r="4" fill="#0f172a"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="64" r="4" fill="#0f172a"/><circle cx="64" cy="64" r="4" fill="#0f172a"/>`,
+
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="4" fill="#0f172a"/><circle cx="36" cy="64" r="4" fill="#0f172a"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="64" cy="36" r="4" fill="#0f172a"/><circle cx="64" cy="64" r="4" fill="#0f172a"/>`
+    ]),
+    options: [
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="4" fill="#0f172a"/><circle cx="64" cy="64" r="4" fill="#0f172a"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#0f172a"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="4" fill="#0f172a"/><circle cx="64" cy="36" r="4" fill="#0f172a"/><circle cx="36" cy="64" r="4" fill="#0f172a"/><circle cx="64" cy="64" r="4" fill="#0f172a"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="4" fill="#0f172a"/><circle cx="64" cy="36" r="4" fill="#0f172a"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="64" r="4" fill="#0f172a"/><circle cx="64" cy="64" r="4" fill="#0f172a"/>`)
+    ],
+    ans: 2,
+    exp: "Menggabungkan titik di sisi kiri dan sisi kanan pada baris 3 menghasilkan 4 titik di keempat sudut persegi."
+  },
+  // 18 (ans: 3 = D)
+  {
+    cat: "Analogi HOTS",
+    prompt: "Tentukan gambar keempat yang melengkapi analogi berikut.",
+    stimulus: analogyStrip(
+      `<circle cx="50" cy="50" r="26" fill="none" stroke="#0f172a" stroke-width="2.2"/><polygon points="50,30 66,62 34,62" fill="none" stroke="#0f172a" stroke-width="2"/>`,
+      `<polygon points="50,24 76,74 24,74" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="56" r="11" fill="none" stroke="#0f172a" stroke-width="2"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="50" r="14" fill="none" stroke="#0f172a" stroke-width="2"/>`
+    ),
+    options: [
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="#0f172a"/><circle cx="50" cy="50" r="14" fill="#ffffff"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="26" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="38" y="38" width="24" height="24" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="38" y="38" width="24" height="24" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="26" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="37" y="37" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="50,24 76,74 24,74" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="38" y="44" width="24" height="24" fill="none" stroke="#0f172a" stroke-width="2"/>`)
+    ],
+    ans: 3,
+    exp: "Bangun luar dan dalam saling bertukar posisi: lingkaran kecil dalam menjadi lingkaran luar, sedangkan persegi luar menjadi persegi kecil di dalam."
+  },
+  // 19 (ans: 1 = B)
+  {
+    cat: "Kompas Ganda",
+    prompt: "Jarum biru berputar 90° searah jarum jam tiap langkah; jarum merah berputar 45° berlawanan arah jarum jam tiap langkah. Tentukan gambar ke-5.",
+    stimulus: seriesStrip([
+      dualCompass(0, 0),
+      dualCompass(90, 45),
+      dualCompass(180, 90),
+      dualCompass(270, 135)
+    ]),
+    options: [
+      boxWrap(dualCompass(90, 180)),
+      boxWrap(dualCompass(0, 180)),
+      boxWrap(dualCompass(0, 135)),
+      boxWrap(dualCompass(270, 180)),
+      boxWrap(dualCompass(0, 225))
+    ],
+    ans: 1,
+    exp: "Langkah ke-5: jarum biru = 4 × 90° = 360° ≡ 0° (atas); jarum merah = 4 × 45° = 180° (bawah berlawanan arah jarum jam)."
+  },
+  // 20 (ans: 4 = E)
+  {
+    cat: "Klasifikasi Kompleks",
+    prompt: "Empat dari lima gambar memiliki kesamaan hubungan antara garis luar dan titik di sudutnya. Temukan satu gambar yang berbeda.",
+    stimulus: `<div style="font-size:13px; color:#475569;">Amati letak titik hitam terhadap garis/sudut pada masing-masing gambar.</div>`,
+    options: [
+      boxWrap(`<line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="2.5"/><circle cx="25" cy="25" r="5" fill="#0f172a"/>`),
+      boxWrap(`<line x1="25" y1="75" x2="75" y2="25" stroke="#0f172a" stroke-width="2.5"/><circle cx="25" cy="75" r="5" fill="#0f172a"/>`),
+      boxWrap(`<line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="2.5"/><circle cx="20" cy="50" r="5" fill="#0f172a"/>`),
+      boxWrap(`<line x1="50" y1="20" x2="50" y2="80" stroke="#0f172a" stroke-width="2.5"/><circle cx="50" cy="20" r="5" fill="#0f172a"/>`),
+      boxWrap(`<line x1="25" y1="25" x2="75" y2="75" stroke="#0f172a" stroke-width="2.5"/><circle cx="50" cy="50" r="5" fill="#0f172a"/>`)
+    ],
+    ans: 4,
+    exp: "Pada opsi A, B, C, dan D, titik hitam berada tepat di salah satu ujung garis. Pada opsi E, titik hitam berada di tengah garis."
+  },
+  // 21 (ans: 0 = A)
+  {
+    cat: "Deret Gabungan",
+    prompt: "Tentukan pola gambar ke-5 dari deret berikut dengan mengamati pertambahan jari-jari/garis pada pusat.",
+    stimulus: seriesStrip([
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="50" x2="50" y2="22" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="50" x2="50" y2="22" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="50" x2="50" y2="22" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="50" y2="78" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="50" x2="50" y2="22" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="50" y2="78" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="22" y2="50" stroke="#0f172a" stroke-width="2.2"/>`
+    ]),
+    options: [
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="50" x2="50" y2="22" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="50" y2="78" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="22" y2="50" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="70" y2="30" stroke="#0f172a" stroke-width="2.2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="50" x2="50" y2="22" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="50" y2="78" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="22" y2="50" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="50" x2="30" y2="70" stroke="#0f172a" stroke-width="2.2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2.2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="#0f172a"/><line x1="50" y1="50" x2="70" y2="30" stroke="#ffffff" stroke-width="2.2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="50" y1="50" x2="70" y2="30" stroke="#0f172a" stroke-width="2.2"/>`)
+    ],
+    ans: 0,
+    exp: "Jari-jari bertambah 1 setiap langkah searah jarum jam: atas (0°) → kanan (90°) → bawah (180°) → kiri (270°) → kanan atas (45°)."
+  },
+  // 22 (ans: 1 = B)
+  {
+    cat: "Matriks HOTS",
+    prompt: "Lengkapi sel kanan bawah pada matriks dengan memperhatikan pola perubahan bentuk dan arah sudut lancip.",
+    stimulus: matrix3x3([
+      `<polygon points="30,30 70,50 30,70" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="30,70 50,30 70,70" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="70,30 30,50 70,70" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+
+      `<polygon points="30,30 70,50 30,70" fill="#0f172a"/>`,
+      `<polygon points="30,70 50,30 70,70" fill="#0f172a"/>`,
+      `<polygon points="70,30 30,50 70,70" fill="#0f172a"/>`,
+
+      `<polygon points="30,30 70,50 30,70" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="42" cy="50" r="4" fill="#0f172a"/>`,
+      `<polygon points="30,70 50,30 70,70" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="58" r="4" fill="#0f172a"/>`
+    ]),
+    options: [
+      boxWrap(`<polygon points="70,30 30,50 70,70" fill="#0f172a"/><circle cx="58" cy="50" r="4" fill="#ffffff"/>`),
+      boxWrap(`<polygon points="70,30 30,50 70,70" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="58" cy="50" r="4" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="30,30 70,50 30,70" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="58" cy="50" r="4" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="70,30 30,50 70,70" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="42" cy="50" r="4" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="30,70 50,30 70,70" fill="#0f172a"/><circle cx="50" cy="58" r="4" fill="#ffffff"/>`)
+    ],
+    ans: 1,
+    exp: "Kolom ketiga mengarah ke kiri (seperti baris 1 dan 2), berupa bingkai putih dengan titik hitam di bagian dalamnya."
+  },
+  // 23 (ans: 3 = D)
+  {
+    cat: "Analogi Bertingkat",
+    prompt: "Tentukan gambar keempat yang melengkapi analogi berikut.",
+    stimulus: analogyStrip(
+      `<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="24" y1="24" x2="76" y2="76" stroke="#0f172a" stroke-width="2"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="76" y1="24" x2="24" y2="76" stroke="#0f172a" stroke-width="2"/>`,
+      `<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2"/>`
+    ),
+    options: [
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="30" y1="30" x2="70" y2="70" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="#0f172a"/><line x1="22" y1="50" x2="78" y2="50" stroke="#ffffff" stroke-width="2"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="2"/>`)
+    ],
+    ans: 3,
+    exp: "Garis pembagi di dalam bangun diputar 90° (dari garis vertikal menjadi garis horizontal) tanpa mengubah bentuk luar."
+  },
+  // 24 (ans: 2 = C)
+  {
+    cat: "Klasifikasi Kompleks",
+    prompt: "Empat dari lima gambar memiliki jumlah sisi yang sama pada bangun luar dan dalamnya. Temukan satu gambar yang berbeda.",
+    stimulus: `<div style="font-size:13px; color:#475569;">Bandingkan jumlah sisi bangun luar dengan bangun di dalamnya.</div>`,
+    options: [
+      boxWrap(`<rect x="22" y="22" width="56" height="56" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="36" y="36" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="${poly(50,52,32,3)}" fill="none" stroke="#0f172a" stroke-width="2"/><polygon points="${poly(50,54,15,3)}" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="${poly(50,50,32,6,0)}" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="38" y="38" width="24" height="24" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="${poly(50,52,32,5)}" fill="none" stroke="#0f172a" stroke-width="2"/><polygon points="${poly(50,52,16,5)}" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="30" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="50" r="14" fill="none" stroke="#0f172a" stroke-width="2"/>`)
+    ],
+    ans: 2,
+    exp: "Opsi C menggabungkan segienam di luar (6 sisi) dengan persegi di dalam (4 sisi), sedangkan lainnya memiliki bentuk sejenis/jumlah sisi sama."
+  },
+  // 25 (ans: 4 = E)
+  {
+    cat: "Deret Gabungan",
+    prompt: "Perhatikan pola perubahan warna dan posisi titik kecil pada deret berikut.",
+    stimulus: seriesStrip([
+      `<rect x="24" y="24" width="52" height="52" fill="#0f172a"/><circle cx="36" cy="36" r="5" fill="#ffffff"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="64" cy="36" r="5" fill="#0f172a"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="#0f172a"/><circle cx="64" cy="64" r="5" fill="#ffffff"/>`,
+      `<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="64" r="5" fill="#0f172a"/>`
+    ]),
+    options: [
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="5" fill="#0f172a"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="#0f172a"/><circle cx="64" cy="36" r="5" fill="#ffffff"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="#0f172a"/><circle cx="36" cy="64" r="5" fill="#ffffff"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="36" cy="36" r="5" fill="#0f172a"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="#0f172a"/><circle cx="36" cy="36" r="5" fill="#ffffff"/>`)
+    ],
+    ans: 4,
+    exp: "Latar persegi berganti hitam-putih-hitam-putih-hitam dan titik berputar searah jarum jam ke sudut kiri atas dengan warna kontras putih."
+  },
+  // 26 (ans: 0 = A)
+  {
+    cat: "Matriks HOTS",
+    prompt: "Tentukan sel terakhir matriks berdasarkan pola pergeseran dan penggabungan elemen pada baris ketiga.",
+    stimulus: matrix3x3([
+      `<circle cx="35" cy="35" r="7" fill="#0f172a"/>`,
+      `<circle cx="65" cy="35" r="7" fill="none" stroke="#0f172a" stroke-width="2"/>`,
+      `<circle cx="35" cy="35" r="7" fill="#0f172a"/><circle cx="65" cy="35" r="7" fill="none" stroke="#0f172a" stroke-width="2"/>`,
+
+      `<rect x="28" y="58" width="14" height="14" fill="#0f172a"/>`,
+      `<rect x="58" y="58" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="2"/>`,
+      `<rect x="28" y="58" width="14" height="14" fill="#0f172a"/><rect x="58" y="58" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="2"/>`,
+
+      `<circle cx="35" cy="35" r="7" fill="#0f172a"/><rect x="28" y="58" width="14" height="14" fill="#0f172a"/>`,
+      `<circle cx="65" cy="35" r="7" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="58" y="58" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="2"/>`
+    ]),
+    options: [
+      boxWrap(`<circle cx="35" cy="35" r="7" fill="#0f172a"/><circle cx="65" cy="35" r="7" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="28" y="58" width="14" height="14" fill="#0f172a"/><rect x="58" y="58" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="35" cy="35" r="7" fill="#0f172a"/><rect x="58" y="58" width="14" height="14" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="65" cy="35" r="7" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="28" y="58" width="14" height="14" fill="#0f172a"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="10" fill="#0f172a"/>`),
+      boxWrap(`<rect x="28" y="28" width="44" height="44" fill="none" stroke="#0f172a" stroke-width="2"/>`)
+    ],
+    ans: 0,
+    exp: "Kolom ketiga menggabungkan seluruh unsur pada baris tersebut (dua lingkaran di atas dan dua persegi di bawah)."
+  },
+  // 27 (ans: 1 = B)
+  {
+    cat: "Analogi Bertingkat",
+    prompt: "Tentukan gambar keempat yang berhubungan dengan gambar ketiga sebagaimana gambar kedua berhubungan dengan gambar pertama.",
+    stimulus: analogyStrip(
+      `<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="24" y1="72" x2="76" y2="72" stroke="#0f172a" stroke-width="3.5"/>`,
+      `<polygon points="50,22 76,72 24,72" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="22" x2="76" y2="72" stroke="#0f172a" stroke-width="3.5"/>`,
+      `<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="26" y1="26" x2="74" y2="26" stroke="#0f172a" stroke-width="3.5"/>`
+    ),
+    options: [
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="26" y1="74" x2="74" y2="74" stroke="#0f172a" stroke-width="3.5"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="74" y1="26" x2="74" y2="74" stroke="#0f172a" stroke-width="3.5"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="26" y1="26" x2="26" y2="74" stroke="#0f172a" stroke-width="3.5"/>`),
+      boxWrap(`<rect x="26" y="26" width="48" height="48" fill="#0f172a"/><line x1="74" y1="26" x2="74" y2="74" stroke="#ffffff" stroke-width="3.5"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="26" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="24" x2="76" y2="50" stroke="#0f172a" stroke-width="3.5"/>`)
+    ],
+    ans: 1,
+    exp: "Sisi yang ditebalkan bergeser 1 sisi searah jarum jam: pada persegi, dari sisi atas berpindah ke sisi kanan."
+  },
+  // 28 (ans: 2 = C)
+  {
+    cat: "Kompas Ganda",
+    prompt: "Jarum biru berputar 60° searah jarum jam tiap langkah; jarum merah berputar 120° berlawanan arah jarum jam tiap langkah. Tentukan gambar ke-4.",
+    stimulus: seriesStrip([
+      dualCompass(0, 0),
+      dualCompass(60, 120),
+      dualCompass(120, 240)
+    ]),
+    options: [
+      boxWrap(dualCompass(120, 0)),
+      boxWrap(dualCompass(240, 120)),
+      boxWrap(dualCompass(180, 0)),
+      boxWrap(dualCompass(180, 120)),
+      boxWrap(dualCompass(0, 0))
+    ],
+    ans: 2,
+    exp: "Langkah ke-4: jarum biru = 3 × 60° = 180° (bawah); jarum merah = 3 × 120° = 360° ≡ 0° (atas)."
+  },
+  // 29 (ans: 3 = D)
+  {
+    cat: "Klasifikasi Kompleks",
+    prompt: "Empat dari lima gambar memiliki kesamaan struktur pertemuan garis. Temukan satu gambar yang berbeda.",
+    stimulus: `<div style="font-size:13px; color:#475569;">Amati bagaimana garis-garis saling memotong atau menempel pada tepi bangun.</div>`,
+    options: [
+      boxWrap(`<polygon points="50,20 78,74 22,74" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="36" y1="47" x2="64" y2="47" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="24" y1="50" x2="76" y2="50" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="${poly(50,50,30,6,0)}" fill="none" stroke="#0f172a" stroke-width="2.2"/><circle cx="50" cy="50" r="7" fill="none" stroke="#0f172a" stroke-width="2"/>`),
+      boxWrap(`<polygon points="50,18 80,50 50,82 20,50" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="50" y1="18" x2="50" y2="82" stroke="#0f172a" stroke-width="2"/>`)
+    ],
+    ans: 3,
+    exp: "Opsi D tidak memiliki garis lurus pembagi di dalam bangun, melainkan sebuah lingkaran kecil konsentris di tengah."
+  },
+  // 30 (ans: 4 = E)
+  {
+    cat: "Matriks HOTS",
+    prompt: "Lengkapi sel kanan bawah pada matriks dengan memperhatikan pola jumlah sudut dan arsiran pada tiap baris.",
+    stimulus: matrix3x3([
+      `<circle cx="50" cy="50" r="24" fill="#0f172a"/>`,
+      `<polygon points="${poly(50,52,26,3)}" fill="#0f172a"/>`,
+      `<polygon points="${poly(50,50,26,4,45)}" fill="#0f172a"/>`,
+
+      `<polygon points="${poly(50,52,26,3)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="${poly(50,50,26,4,45)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+      `<polygon points="${poly(50,52,26,5)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`,
+
+      `<polygon points="${poly(50,50,26,4,45)}" fill="#0f172a"/>`,
+      `<polygon points="${poly(50,52,26,5)}" fill="#0f172a"/>`
+    ]),
+    options: [
+      boxWrap(`<polygon points="${poly(50,52,26,5)}" fill="none" stroke="#0f172a" stroke-width="2.2"/>`),
+      boxWrap(`<polygon points="${poly(50,52,26,3)}" fill="#0f172a"/>`),
+      boxWrap(`<circle cx="50" cy="50" r="24" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,50,26,4,45)}" fill="#0f172a"/>`),
+      boxWrap(`<polygon points="${poly(50,50,26,6,0)}" fill="#0f172a"/>`)
+    ],
+    ans: 4,
+    exp: "Pada baris ketiga (hitam pekat), jumlah sudut bertambah 1 per kolom: persegi (4 sudut) → segilima (5 sudut) → segienam (6 sudut)."
+  }
+];
+
+let currentIdx = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let flagged = new Array(questions.length).fill(false);
+let timerSeconds = 32 * 60;
+let timerInterval = null;
+let isReview = false;
+let autoNextEnabled = true;
+let autoNextTimer = null;
+
+function startExam() {
+  const nameInput = document.getElementById('participant-name').value.trim();
+  if (nameInput) {
+    document.getElementById('header-user').textContent = 'Peserta: ' + nameInput + ' (Seri 3 — 30 Soal)';
+  }
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('exam-screen').classList.remove('hidden');
+  document.getElementById('timer-display').classList.remove('hidden');
+  document.getElementById('btn-autonext').classList.remove('hidden');
+  updateAutoNextUI();
+  buildNavGrid();
+  renderQuestion(0);
+  startTimer();
+}
+
+function toggleAutoNext() {
+  autoNextEnabled = !autoNextEnabled;
+  if (!autoNextEnabled && autoNextTimer) {
+    clearTimeout(autoNextTimer);
+    autoNextTimer = null;
+  }
+  updateAutoNextUI();
+}
+
+function updateAutoNextUI() {
+  const btn = document.getElementById('btn-autonext');
+  btn.textContent = `AutoNext: ${autoNextEnabled ? 'ON' : 'OFF'}`;
+  btn.classList.toggle('active', autoNextEnabled);
+  btn.classList.toggle('off', !autoNextEnabled);
+}
+
+function startTimer() {
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerUI();
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      finishExam(true);
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const m = Math.floor(Math.max(0, timerSeconds) / 60);
+  const s = Math.max(0, timerSeconds) % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  if (timerSeconds <= 180) el.classList.add('low');
+}
+
+function buildNavGrid() {
+  const grid = document.getElementById('nav-grid');
+  grid.innerHTML = '';
+  questions.forEach((_, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.id = `nav-${idx}`;
+    btn.textContent = idx + 1;
+    btn.onclick = () => {
+      if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+      renderQuestion(idx);
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function updateNavGrid() {
+  let answered = 0;
+  questions.forEach((q, idx) => {
+    const btn = document.getElementById(`nav-${idx}`);
+    btn.className = 'nav-btn';
+    if (idx === currentIdx) btn.classList.add('active');
+    if (userAnswers[idx] !== null) answered++;
+    if (!isReview) {
+      if (userAnswers[idx] !== null) btn.classList.add('answered');
+      if (flagged[idx]) btn.classList.add('flagged');
+    } else {
+      if (userAnswers[idx] === q.ans) btn.classList.add('rev-correct');
+      else btn.classList.add('rev-wrong');
+    }
+  });
+  document.getElementById('answered-count').textContent = `Terjawab: ${answered} dari ${questions.length} soal`;
+}
+
+function renderQuestion(idx) {
+  currentIdx = idx;
+  const q = questions[idx];
+  document.getElementById('q-title').textContent = `Soal Nomor ${idx + 1} dari ${questions.length}`;
+  document.getElementById('q-category').textContent = q.cat;
+  document.getElementById('q-prompt').textContent = q.prompt;
+  document.getElementById('q-stimulus').innerHTML = q.stimulus;
+
+  const optContainer = document.getElementById('q-options');
+  optContainer.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+
+  q.options.forEach((optSvg, optIdx) => {
+    const div = document.createElement('div');
+    div.className = 'option-item';
+    if (!isReview) {
+      if (userAnswers[idx] === optIdx) div.classList.add('selected');
+      div.onclick = () => selectOption(optIdx);
+    } else {
+      if (optIdx === q.ans) div.classList.add('correct-ans');
+      else if (userAnswers[idx] === optIdx && optIdx !== q.ans) div.classList.add('wrong-ans');
+    }
+    div.innerHTML = `<div class="opt-label">${letters[optIdx]}</div><div>${optSvg}</div>`;
+    optContainer.appendChild(div);
+  });
+
+  const expBox = document.getElementById('q-explanation');
+  if (isReview) {
+    expBox.classList.remove('hidden');
+    const userChoice = userAnswers[idx] !== null ? letters[userAnswers[idx]] : 'Tidak dijawab';
+    expBox.innerHTML = `<strong>Kunci Jawaban: ${letters[q.ans]}</strong> (Jawaban Anda: ${userChoice})<br>${q.exp}`;
+  } else {
+    expBox.classList.add('hidden');
+  }
+
+  document.getElementById('btn-prev').disabled = idx === 0;
+  document.getElementById('btn-next').disabled = idx === questions.length - 1;
+  updateNavGrid();
+}
+
+function selectOption(optIdx) {
+  if (isReview) return;
+  const targetIdx = currentIdx;
+  userAnswers[targetIdx] = optIdx;
+  renderQuestion(targetIdx);
+
+  if (autoNextTimer) {
+    clearTimeout(autoNextTimer);
+    autoNextTimer = null;
+  }
+
+  if (autoNextEnabled && targetIdx < questions.length - 1) {
+    autoNextTimer = setTimeout(() => {
+      if (!isReview && autoNextEnabled && currentIdx === targetIdx) {
+        renderQuestion(targetIdx + 1);
+      }
+    }, 220);
+  }
+}
+
+function toggleFlag() {
+  if (isReview) return;
+  flagged[currentIdx] = !flagged[currentIdx];
+  updateNavGrid();
+}
+
+function prevQuestion() {
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+  if (currentIdx > 0) renderQuestion(currentIdx - 1);
+}
+
+function nextQuestion() {
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+  if (currentIdx < questions.length - 1) renderQuestion(currentIdx + 1);
+}
+
+function confirmFinish() {
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+  const unanswered = userAnswers.filter(v => v === null).length;
+  const msg = unanswered > 0
+    ? `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin mengakhiri Seri 3 sekarang?`
+    : 'Semua soal telah dijawab. Yakin ingin mengumpulkan jawaban sekarang?';
+  if (confirm(msg)) finishExam(false);
+}
+
+function finishExam(autoTimeout) {
+  clearInterval(timerInterval);
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+  isReview = true;
+  autoNextEnabled = false;
+  document.getElementById('btn-autonext').classList.add('hidden');
+
+  let correct = 0, wrong = 0, empty = 0;
+  questions.forEach((q, idx) => {
+    if (userAnswers[idx] === null) empty++;
+    else if (userAnswers[idx] === q.ans) correct++;
+    else wrong++;
+  });
+
+  const score = Math.round((correct / questions.length) * 100);
+  const nameInput = document.getElementById('participant-name').value.trim() || 'Peserta Simulasi';
+  const elapsed = (32 * 60) - Math.max(0, timerSeconds);
+  const elMin = Math.floor(elapsed / 60);
+  const elSec = elapsed % 60;
+
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-empty').textContent = empty;
+  document.getElementById('result-meta').textContent =
+    `Peserta: ${nameInput} | Durasi Pengerjaan: ${elMin} menit ${elSec} detik${autoTimeout ? ' (Waktu Habis)' : ''}`;
+
+  document.getElementById('result-banner').classList.remove('hidden');
+  document.getElementById('btn-flag').classList.add('hidden');
+  document.getElementById('btn-finish').classList.add('hidden');
+  document.getElementById('nav-legend').innerHTML = `
+    <span><i class="dot" style="background:var(--success);"></i> Benar</span>
+    <span><i class="dot" style="background:var(--danger);"></i> Salah / Kosong</span>
+  `;
+  renderQuestion(0);
+}
+</script>
+</body>
+</html>
